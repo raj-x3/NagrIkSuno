@@ -1,0 +1,203 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #F8FAF8;
+  --paper: #F2F8F6;
+  --white: #FFFFFF;
+  --ink: #111315;
+  --ink2: #5D666D;
+  --muted: #949CA4;
+  --teal: #75B9A8;
+  --teal-dark: #3B7E6D;
+  --mint: #BFE7D9;
+  --mint-soft: #E5F2ED;
+  --aqua: #DCEFF1;
+  --peach: #F3D7CA;
+  --line: #E5EDE9;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --display: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  scroll-behavior: auto;
+  scroll-padding-top: 88px;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+  margin: 0;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--display);
+}
+
+.font-mono-tabular {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile button press feedback */
+.btn-press {
+  transition: transform 160ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+/* Focus ring accessibility */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Hide bottom floating chapter pill on short zoomed viewports so headings stay unobstructed */
+@media (max-height: 580px) {
+  .max-h-nav-hide {
+    display: none !important;
+  }
+}
+
+@keyframes hero-camera-flash {
+  0% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.hero-camera-flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 55% 65%, #ffffff 0%, rgba(248, 250, 248, 0.92) 100%);
+  animation: hero-camera-flash 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes hero-appear {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    clip-path: inset(0 0 10% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+.hero-appear {
+  animation: hero-appear 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hero-unmask {
+  from {
+    clip-path: inset(10% 0 10% 46% round 5px);
+  }
+  to {
+    clip-path: inset(0 round 5px);
+  }
+}
+
+.hero-unmask {
+  animation: hero-unmask 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hero-lock {
+  0% {
+    transform: scale(1.14);
+    opacity: 0.25;
+  }
+  62% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.84);
+    opacity: 1;
+  }
+}
+
+.hero-lock {
+  animation: hero-lock 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hero-wave-pulse {
+  to {
+    transform: scaleY(0.45);
+  }
+}
+
+.hero-wave-bar {
+  animation: hero-wave-pulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes hero-develop {
+  from {
+    opacity: 0.3;
+    transform: scale(1.06) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-develop {
+  animation: hero-develop 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes hero-ink {
+  from {
+    background: #d7f1e7;
+  }
+  to {
+    background: transparent;
+  }
+}
+
+.hero-ink {
+  animation: hero-ink 0.55s ease-out;
+}
+
+@keyframes hero-draw-check {
+  from {
+    stroke-dashoffset: 62;
+  }
+}
+
+.hero-draw-check {
+  stroke-dasharray: 62;
+  stroke-dashoffset: 0;
+  animation: hero-draw-check 0.55s ease-out;
+}
+
+/* Reduced motion overrides */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .animate-ping,
+  .animate-bounce {
+    animation: none !important;
+  }
+}

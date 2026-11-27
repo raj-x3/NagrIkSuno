@@ -1,0 +1,6 @@
+{
+  "name": "NagrikSuno",
+  "description": "A voice-first civic complaint assistant for India. Report everyday neighbourhood problems simply by speaking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
