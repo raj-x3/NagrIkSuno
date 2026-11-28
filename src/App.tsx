@@ -19,10 +19,8 @@ import { OrganiseSection } from './components/story/OrganiseSection';
 import { ReviewSection } from './components/story/ReviewSection';
 import { SavedSection } from './components/story/SavedSection';
 import { VoiceSection } from './components/story/VoiceSection';
-import type {
-  EnabledLanguageCode,
-  LanguageRolesState,
-} from '../shared/languages';
+import type { EnabledLanguageCode } from '../shared/languages';
+import { I18nProvider, useI18n } from './i18n';
 import {
   CivicCategory,
   ComplaintFormState,
@@ -33,20 +31,16 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function App() {
+function AppContent() {
   const [demoModalOpen, setDemoModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<CivicCategory | null>(
     null,
   );
   const [complaint, setComplaint] = useState<ComplaintFormState>(DEFAULT_COMPLAINT);
   const [confirmed, setConfirmed] = useState(false);
-  const [voiceLang, setVoiceLang] = useState<VoiceLang>('english');
-  const [languageRoles, setLanguageRoles] = useState<LanguageRolesState>({
-    uiLanguage: 'en',
-    speechInputLanguage: 'en',
-    assistantLanguage: 'en',
-    documentLanguage: 'en',
-  });
+  const { languageRoles, setLanguageRoles, setApplicationLanguage } = useI18n();
+  const voiceLang: VoiceLang =
+    languageRoles.uiLanguage === 'hi' ? 'hindi' : 'english';
   const [activeChapterId, setActiveChapterId] = useState<string>('home');
   const [chapterNavVisible, setChapterNavVisible] = useState<boolean>(false);
 
@@ -119,13 +113,7 @@ export default function App() {
   };
 
   const handleGlobalLanguageChange = (next: EnabledLanguageCode) => {
-    setLanguageRoles((prev) => ({
-      ...prev,
-      uiLanguage: next,
-      speechInputLanguage: next,
-      assistantLanguage: next,
-    }));
-    setVoiceLang(next === 'hi' ? 'hindi' : 'english');
+    setApplicationLanguage(next);
   };
 
   return (
@@ -142,7 +130,12 @@ export default function App() {
         <HeroAndChangeShowcase onOpenReportDemo={() => openDemo()} />
         <DiscoverSection />
         <CaptureSection />
-        <VoiceSection voiceLang={voiceLang} onChangeVoiceLang={setVoiceLang} />
+        <VoiceSection
+          voiceLang={voiceLang}
+          onChangeVoiceLang={(next) =>
+            setApplicationLanguage(next === 'hindi' ? 'hi' : 'en')
+          }
+        />
         <OrganiseSection complaint={complaint} voiceLang={voiceLang} />
         <ReviewSection
           complaint={complaint}
@@ -183,15 +176,17 @@ export default function App() {
         isOpen={demoModalOpen}
         initialCategory={selectedCategory}
         languageRoles={languageRoles}
-        onChangeLanguageRoles={(updater) => {
-          setLanguageRoles((prev) => {
-            const next = typeof updater === 'function' ? updater(prev) : updater;
-            setVoiceLang(next.uiLanguage === 'hi' ? 'hindi' : 'english');
-            return next;
-          });
-        }}
+        onChangeLanguageRoles={setLanguageRoles}
         onClose={() => setDemoModalOpen(false)}
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <I18nProvider>
+      <AppContent />
+    </I18nProvider>
   );
 }

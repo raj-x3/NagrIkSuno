@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useI18n } from '../../i18n';
 import { ASSETS } from '../../lib/assets';
 import {
   EveryReportDeckSection,
@@ -912,24 +913,26 @@ export function HeroAndChangeShowcase({
               >
                 <div className="hero-fade-item font-mono-tabular flex items-center gap-2.5 text-[12px] font-semibold tracking-[0.095em] text-[#256B83]">
                   <span className="inline-block h-[2px] w-[29px] bg-[#256B83]" />
-                  <span>CIVIC REPORTING, REIMAGINED</span>
+                  <span>{useI18n().dict.landing.heroEyebrow}</span>
                 </div>
 
                 <h1 className="font-display mt-6 mb-5 text-[clamp(3.1rem,5.7vw,6.4rem)] leading-[1.025] font-normal tracking-[-0.05em] text-[#172B3A]">
                   <span className="hero-line-reveal block will-change-transform">
-                    See a problem?
+                    {useI18n().dict.landing.heroLine1}
                   </span>
                   <span className="hero-line-reveal block will-change-transform">
-                    Make your
+                    {useI18n().dict.landing.heroLine2}
                   </span>
                   <span className="hero-line-reveal block will-change-transform">
-                    <em className="not-italic text-[#256B83]">voice</em> count.
+                    <em className="not-italic text-[#256B83]">
+                      {useI18n().dict.landing.heroVoiceWord}
+                    </em>{' '}
+                    {useI18n().dict.landing.heroLine3Suffix}
                   </span>
                 </h1>
 
                 <p className="hero-fade-item max-w-[415px] text-[clamp(1rem,1.22vw,1.375rem)] leading-[1.5] text-[#526579]">
-                  From damaged roads to water shortages, report problems in your
-                  neighbourhood simply by speaking.
+                  {useI18n().dict.landing.heroSubheadline}
                 </p>
 
                 <div className="hero-fade-item mt-[26px] flex flex-wrap items-center gap-[22px]">
@@ -939,7 +942,7 @@ export function HeroAndChangeShowcase({
                     className="btn-press inline-flex items-center gap-[9px] rounded-full bg-[#256B83] px-[23px] py-[14px] text-[15px] font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1D586D]"
                   >
                     <Mic className="h-[18px] w-[18px]" />
-                    <span>Report a problem</span>
+                    <span>{useI18n().dict.landing.heroCtaReport}</span>
                   </button>
 
                   <button
@@ -948,7 +951,7 @@ export function HeroAndChangeShowcase({
                     className="btn-press inline-flex items-center gap-[9px] bg-transparent text-[14px] font-medium text-[#172B3A] transition-colors hover:text-[#1D586D]"
                   >
                     <Play className="h-[15px] w-[15px] text-[#256B83]" />
-                    <span>Explore the demo</span>
+                    <span>{useI18n().dict.landing.heroCtaDemo}</span>
                   </button>
                 </div>
               </div>

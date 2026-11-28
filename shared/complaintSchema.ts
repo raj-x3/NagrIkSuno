@@ -35,13 +35,43 @@ export type ConversationHistoryItem = z.infer<
   typeof ConversationHistoryItemSchema
 >;
 
-export const AiTurnRequestSchema = z.object({
-  transcript: z.string().trim().min(1).max(1500),
-  language: z.enum(['en', 'hi']),
-  documentLanguage: z.enum(['en', 'hi']).optional(),
-  currentFields: ComplaintFieldsSchema,
-  history: z.array(ConversationHistoryItemSchema).max(20).default([]),
-});
+export const AiTurnRequestSchema = z
+  .object({
+    transcript: z.string().trim().min(1).max(1500),
+    language: z.enum(['en', 'hi']).optional(),
+    uiLanguage: z.enum(['en', 'hi']).optional(),
+    speechLanguage: z.enum(['en', 'hi']).optional(),
+    documentLanguage: z.enum(['en', 'hi']).optional(),
+    currentFields: ComplaintFieldsSchema.optional(),
+    previousExtractedFields: ComplaintFieldsSchema.optional(),
+    history: z.array(ConversationHistoryItemSchema).max(20).optional(),
+    conversationHistory: z.array(ConversationHistoryItemSchema).max(20).optional(),
+  })
+  .transform((data) => {
+    const uiLang = data.uiLanguage ?? data.language ?? 'en';
+    const docLang = data.documentLanguage ?? uiLang;
+    const speechLang = data.speechLanguage ?? uiLang;
+    const fields = data.previousExtractedFields ??
+      data.currentFields ?? {
+        category: 'other' as const,
+        title: '',
+        location: '',
+        landmark: '',
+        duration: '',
+        description: '',
+        authoritySuggestion: '',
+      };
+    const hist = data.conversationHistory ?? data.history ?? [];
+    return {
+      transcript: data.transcript,
+      language: uiLang,
+      uiLanguage: uiLang,
+      speechLanguage: speechLang,
+      documentLanguage: docLang,
+      currentFields: fields,
+      history: hist,
+    };
+  });
 
 export type AiTurnRequest = z.infer<typeof AiTurnRequestSchema>;
 

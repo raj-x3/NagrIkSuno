@@ -162,6 +162,7 @@ export function ReportDemoModal({
     interimTranscript,
     audioLevels,
     errorKind: speechErrorKind,
+    ttsUnavailable,
     clearError: clearSpeechError,
     startListening,
     stopListening,
@@ -254,10 +255,11 @@ export function ReportDemoModal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           transcript: trimmed,
-          language: assistantLanguage,
+          uiLanguage: assistantLanguage,
+          speechLanguage: speechInputLanguage,
           documentLanguage,
-          currentFields: fields,
-          history: nextHistory,
+          previousExtractedFields: fields,
+          conversationHistory: nextHistory,
         }),
       });
 
@@ -316,13 +318,21 @@ export function ReportDemoModal({
     });
   };
 
-  // ── Language sync: toggle all 4 roles together ───────────────────────────────
+  // ── Language sync: toggle application language (UI + assistant + document + default speech) ──
   const handleLangToggle = (code: EnabledLanguageCode) => {
     onChangeLanguageRoles((prev) => ({
       ...prev,
       uiLanguage: code,
       speechInputLanguage: code,
       assistantLanguage: code,
+      documentLanguage: code,
+    }));
+  };
+
+  const handleSpeechLangToggle = (code: EnabledLanguageCode) => {
+    onChangeLanguageRoles((prev) => ({
+      ...prev,
+      speechInputLanguage: code,
     }));
   };
 
@@ -414,9 +424,14 @@ export function ReportDemoModal({
 
   // ── Derived ──────────────────────────────────────────────────────────────────
   const speechErrorText =
-    speechErrorKind === 'permission' ? copy.micPermissionDenied :
+    speechErrorKind === 'not-allowed' ? copy.micPermissionDenied :
+    speechErrorKind === 'service-not-allowed' ? copy.micServiceNotAllowed :
     speechErrorKind === 'no-speech' ? copy.micNoSpeech :
-    speechErrorKind === 'generic' ? copy.micGenericError : null;
+    speechErrorKind === 'network' ? copy.micNetworkError :
+    speechErrorKind === 'audio-capture' ? copy.micAudioCaptureError :
+    speechErrorKind === 'aborted' ? copy.micAbortedError :
+    speechErrorKind === 'unsupported' ? copy.micUnsupported :
+    speechErrorKind === 'unknown' ? copy.micGenericError : null;
 
   const currentStepNumber =
     step === 'entry' || step === 'processing' ? 1 :
@@ -645,12 +660,32 @@ export function ReportDemoModal({
                     </p>
                   </div>
 
-                  {/* Language toggle */}
-                  <div className="mt-5 flex justify-center">
+                  {/* Language toggle (Application + independent Speech Input) */}
+                  <div className="mt-5 flex flex-col items-center gap-2">
                     <LangToggle
                       value={uiLanguage}
                       onChange={handleLangToggle}
                     />
+                    <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                      <span>{copy.speakingLanguageLabel}:</span>
+                      {ENABLED_LANGUAGES.map((lang) => {
+                        const active = speechInputLanguage === lang.code;
+                        return (
+                          <button
+                            key={lang.code}
+                            type="button"
+                            onClick={() => handleSpeechLangToggle(lang.code)}
+                            className={`rounded px-1.5 py-0.5 font-medium transition-colors ${
+                              active
+                                ? 'bg-[var(--surface-blue)] text-[var(--primary)] font-semibold'
+                                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                            }`}
+                          >
+                            {lang.nativeName}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   {/* ── Microphone button zone ───────────────────────────── */}
@@ -771,6 +806,11 @@ export function ReportDemoModal({
                       <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-primary)]">
                         {assistantMessage}
                       </p>
+                      {ttsUnavailable && (
+                        <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
+                          {copy.ttsVoiceUnavailable}
+                        </p>
+                      )}
                     </div>
                   )}
 
@@ -805,7 +845,7 @@ export function ReportDemoModal({
                   {/* Divider */}
                   <div className="mt-6 flex items-center gap-3">
                     <div className="h-px flex-1 bg-[var(--border)]" />
-                    <span className="text-[11px] text-[var(--text-muted)]">or</span>
+                    <span className="text-[11px] text-[var(--text-muted)]">{copy.orDivider}</span>
                     <div className="h-px flex-1 bg-[var(--border)]" />
                   </div>
 

@@ -116,6 +116,50 @@ export const hiLocale: LocaleDictionary = {
     understoodPrefix: 'अब तक समझा गया:',
     officialDisclaimer:
       'यह आपकी ट्रैकिंग के लिए NagrikSuno आवेदन संदर्भ है — कोई आधिकारिक सरकारी पंजीकरण संख्या नहीं।',
+    micServiceNotAllowed:
+      'इस ब्राउज़र में वॉइस पहचान सेवा उपलब्ध नहीं है या अवरुद्ध है। कृपया नीचे लिखकर बताएं।',
+    micNetworkError:
+      'वॉइस पहचान के दौरान नेटवर्क त्रुटि हुई। कृपया इंटरनेट जांचें या नीचे लिखें।',
+    micAudioCaptureError:
+      'माइक्रोफ़ोन नहीं मिला या ऑडियो कैप्चर विफल रहा। कृपया माइक जांचें या नीचे लिखें।',
+    micAbortedError: 'वॉइस सुनना रोका गया।',
+    ttsVoiceUnavailable:
+      'इस डिवाइस पर इस भाषा की आवाज़ उपलब्ध नहीं है — सहायक का उत्तर ऊपर टेक्स्ट में दिखाया गया है।',
+    orDivider: 'या',
+    speakingLanguageLabel: 'बोलने की भाषा',
+  },
+  landing: {
+    heroEyebrow: 'नागरिक शिकायत, नए अंदाज़ में',
+    heroLine1: 'समस्या दिखी?',
+    heroLine2: 'अपनी',
+    heroVoiceWord: 'आवाज़',
+    heroLine3Suffix: 'बुलंद करें।',
+    heroSubheadline:
+      'टूटी सड़कों से लेकर पानी की कमी तक, अपने मोहल्ले की हर समस्या बस बोलकर दर्ज करें।',
+    heroCtaReport: 'शिकायत दर्ज करें',
+    heroCtaDemo: 'डेमो देखें',
+    mobileMenuLabel: 'मोबाइल नेविगेशन मेनू',
+    mobileCloseMenu: 'मेनू बंद करें',
+    trustEyebrow: 'विश्वास और सुलभता',
+    trustHeading: 'स्पष्टता, सहमति और नागरिक नियंत्रण के लिए निर्मित।',
+    trustSubheading:
+      'एक नागरिक सहायक को कभी भी बिना पूछे अनुमान नहीं लगाना चाहिए। NagrikSuno का हर चरण पारदर्शी और आपके नियंत्रण में है।',
+    finalEyebrow: 'आपकी आवाज़। आपका मोहल्ला।',
+    finalHeadlineMain: 'हर समस्या को',
+    finalHeadlineMuted: 'सुना जाना चाहिए।',
+    finalSubheadline:
+      'अपनी आवाज़ से शुरुआत करें। बाकी विवरण व्यवस्थित करने में NagrikSuno आपकी मदद करेगा।',
+    finalCtaReport: 'शिकायत दर्ज करें',
+    finalCtaExplore: 'पूरी प्रक्रिया देखें',
+    footerTagline:
+      'आपकी आवाज़। आपका मोहल्ला। सुने जाने का आपका अधिकार। शहरी और ग्रामीण भारत के नागरिकों के लिए एक वॉइस-फ़र्स्ट नागरिक शिकायत सहायक।',
+    footerExplore: 'देखें',
+    footerPrinciples: 'सिद्धांत',
+    footerJourney: 'इंटरैक्टिव यात्रा',
+    footerHowItWorks: 'यह कैसे काम करता है',
+    footerWhatToReport: 'क्या दर्ज कर सकते हैं',
+    footerAllIndia: 'पूरे भारत के लिए',
+    footerTrustPrivacy: 'विश्वास और गोपनीयता',
   },
   categories: {
     'road damage': 'सड़क क्षति / गड्ढा',

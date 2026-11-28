@@ -1,6 +1,15 @@
 import { getLanguageConfig, type LanguageCode } from '../../shared/languages';
 
-export type SpeechErrorKind = 'permission' | 'no-speech' | 'unsupported' | 'generic' | null;
+export type SpeechErrorKind =
+  | 'not-allowed'
+  | 'service-not-allowed'
+  | 'no-speech'
+  | 'network'
+  | 'audio-capture'
+  | 'aborted'
+  | 'unsupported'
+  | 'unknown'
+  | null;
 
 export interface SpeechRecognitionCallbacks {
   onInterim: (text: string) => void;
@@ -20,6 +29,7 @@ export interface SpeechRecognitionAdapter {
 export interface TextToSpeechCallbacks {
   onStart: () => void;
   onEnd: () => void;
+  onUnavailable?: () => void;
 }
 
 export interface TextToSpeechAdapter {
@@ -65,6 +75,7 @@ function getBrowserRecognitionCtor(): SpeechRecognitionCtor | null {
 export class BrowserSpeechRecognitionAdapter implements SpeechRecognitionAdapter {
   readonly id = 'browser-speech-recognition';
   private instance: BrowserSpeechRecognition | null = null;
+  private isSessionActive = false;
 
   isAvailable(_bcp47: string): boolean {
     return Boolean(getBrowserRecognitionCtor());
@@ -77,13 +88,19 @@ export class BrowserSpeechRecognitionAdapter implements SpeechRecognitionAdapter
       return;
     }
 
-    this.abort();
+    // Prevent overlapping recognition sessions
+    if (this.isSessionActive && this.instance) {
+      this.abort();
+    }
+
     const recognition = new Ctor();
     recognition.lang = bcp47;
     recognition.continuous = false;
     recognition.interimResults = true;
 
     let committedFinal = '';
+    let lastInterim = '';
+    let hadError = false;
 
     recognition.onresult = (event) => {
       let interim = '';
@@ -97,39 +114,60 @@ export class BrowserSpeechRecognitionAdapter implements SpeechRecognitionAdapter
           interim += text;
         }
       }
-      callbacks.onInterim(interim.trim());
+      const trimmedInterim = interim.trim();
+      if (trimmedInterim) {
+        lastInterim = trimmedInterim;
+      }
+      callbacks.onInterim(trimmedInterim);
       if (finalChunk.trim()) {
         committedFinal = `${committedFinal} ${finalChunk}`.trim();
       }
     };
 
     recognition.onerror = (event) => {
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-        callbacks.onError('permission');
-      } else if (event.error === 'no-speech') {
+      hadError = true;
+      const err = event.error;
+      if (err === 'not-allowed') {
+        callbacks.onError('not-allowed');
+      } else if (err === 'service-not-allowed') {
+        callbacks.onError('service-not-allowed');
+      } else if (err === 'no-speech') {
         callbacks.onError('no-speech');
-      } else if (event.error !== 'aborted') {
-        callbacks.onError('generic');
+      } else if (err === 'network') {
+        callbacks.onError('network');
+      } else if (err === 'audio-capture') {
+        callbacks.onError('audio-capture');
+      } else if (err === 'aborted') {
+        callbacks.onError('aborted');
+      } else {
+        callbacks.onError('unknown');
       }
+      this.isSessionActive = false;
       callbacks.onListeningChange(false);
       callbacks.onInterim('');
     };
 
     recognition.onend = () => {
+      this.isSessionActive = false;
+      this.instance = null;
       callbacks.onListeningChange(false);
       callbacks.onInterim('');
-      if (committedFinal) {
-        callbacks.onFinal(committedFinal);
+      const finalText = committedFinal || (!hadError ? lastInterim : '');
+      if (finalText) {
+        callbacks.onFinal(finalText);
       }
     };
 
     this.instance = recognition;
     try {
+      this.isSessionActive = true;
       recognition.start();
       callbacks.onListeningChange(true);
     } catch {
+      this.isSessionActive = false;
+      this.instance = null;
       callbacks.onListeningChange(false);
-      callbacks.onError('generic');
+      callbacks.onError('unknown');
     }
   }
 
@@ -147,6 +185,7 @@ export class BrowserSpeechRecognitionAdapter implements SpeechRecognitionAdapter
     } catch {
       // ignore
     }
+    this.isSessionActive = false;
     this.instance = null;
   }
 }
@@ -171,15 +210,24 @@ export class BrowserTextToSpeechAdapter implements TextToSpeechAdapter {
   }
 
   speak(text: string, bcp47: string, callbacks: TextToSpeechCallbacks): void {
-    if (!this.isAvailable(bcp47) || !text.trim()) return;
+    if (!this.isAvailable(bcp47) || !text.trim()) {
+      callbacks.onUnavailable?.();
+      return;
+    }
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
     const voices = window.speechSynthesis.getVoices();
     const baseLang = bcp47.split('-')[0].toLowerCase();
     const preferred =
       voices.find((v) => v.lang.toLowerCase() === bcp47.toLowerCase()) ||
       voices.find((v) => v.lang.toLowerCase().startsWith(baseLang));
 
+    if (voices.length > 0 && !preferred) {
+      callbacks.onUnavailable?.();
+      callbacks.onEnd();
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
     if (preferred) {
       utterance.voice = preferred;
       utterance.lang = preferred.lang;

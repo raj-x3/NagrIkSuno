@@ -7,6 +7,9 @@ interface MobileNavigationProps {
   onNavigate: (targetId: string) => void;
   onOpenReportDemo: () => void;
   links: ReadonlyArray<{ label: string; href: string }>;
+  reportLabel: string;
+  closeMenuLabel: string;
+  menuAriaLabel: string;
 }
 
 export function MobileNavigation({
@@ -15,6 +18,9 @@ export function MobileNavigation({
   onNavigate,
   onOpenReportDemo,
   links,
+  reportLabel,
+  closeMenuLabel,
+  menuAriaLabel,
 }: MobileNavigationProps) {
   useEffect(() => {
     if (!isOpen) return;
@@ -32,7 +38,7 @@ export function MobileNavigation({
       className="fixed inset-0 z-50 md:hidden"
       role="dialog"
       aria-modal="true"
-      aria-label="Mobile navigation menu"
+      aria-label={menuAriaLabel}
     >
       <div
         className="absolute inset-0 bg-[#293633]/20 backdrop-blur-xs transition-opacity duration-200"
@@ -46,7 +52,7 @@ export function MobileNavigation({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close menu"
+            aria-label={closeMenuLabel}
             className="btn-press flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--paper)] text-[var(--ink)]"
           >
             <X className="h-5 w-5" />
@@ -79,7 +85,7 @@ export function MobileNavigation({
             }}
             className="btn-press flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--ink)] px-5 text-sm font-semibold text-white hover:bg-[#23272B]"
           >
-            <span>Report a problem</span>
+            <span>{reportLabel}</span>
             <ArrowRight className="h-4 w-4 text-[var(--mint)]" />
           </button>
         </div>

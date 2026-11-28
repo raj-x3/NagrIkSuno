@@ -101,6 +101,42 @@ export interface LocaleDictionary {
     replayVoice: string;
     understoodPrefix: string;
     officialDisclaimer: string;
+    micServiceNotAllowed: string;
+    micNetworkError: string;
+    micAudioCaptureError: string;
+    micAbortedError: string;
+    ttsVoiceUnavailable: string;
+    orDivider: string;
+    speakingLanguageLabel: string;
+  };
+  landing: {
+    heroEyebrow: string;
+    heroLine1: string;
+    heroLine2: string;
+    heroVoiceWord: string;
+    heroLine3Suffix: string;
+    heroSubheadline: string;
+    heroCtaReport: string;
+    heroCtaDemo: string;
+    mobileMenuLabel: string;
+    mobileCloseMenu: string;
+    trustEyebrow: string;
+    trustHeading: string;
+    trustSubheading: string;
+    finalEyebrow: string;
+    finalHeadlineMain: string;
+    finalHeadlineMuted: string;
+    finalSubheadline: string;
+    finalCtaReport: string;
+    finalCtaExplore: string;
+    footerTagline: string;
+    footerExplore: string;
+    footerPrinciples: string;
+    footerJourney: string;
+    footerHowItWorks: string;
+    footerWhatToReport: string;
+    footerAllIndia: string;
+    footerTrustPrivacy: string;
   };
   categories: Record<ComplaintCategoryValue, string>;
 }
@@ -221,6 +257,50 @@ export const enLocale: LocaleDictionary = {
     understoodPrefix: 'Understood so far:',
     officialDisclaimer:
       'This is a NagrikSuno application reference for your tracking — not an official government registration number.',
+    micServiceNotAllowed:
+      'Voice recognition service is blocked or unavailable in this browser. Please type your complaint below.',
+    micNetworkError:
+      'Network error during voice recognition. Please check your connection or type below.',
+    micAudioCaptureError:
+      'No microphone was detected or audio capture failed. Please check your mic or type below.',
+    micAbortedError: 'Voice recognition was stopped.',
+    ttsVoiceUnavailable:
+      'Spoken voice output for this language is not installed on this device — the assistant reply is shown in text above.',
+    orDivider: 'or',
+    speakingLanguageLabel: 'Speaking in',
+  },
+  landing: {
+    heroEyebrow: 'CIVIC REPORTING, REIMAGINED',
+    heroLine1: 'See a problem?',
+    heroLine2: 'Make your',
+    heroVoiceWord: 'voice',
+    heroLine3Suffix: 'count.',
+    heroSubheadline:
+      'From damaged roads to water shortages, report problems in your neighbourhood simply by speaking.',
+    heroCtaReport: 'Report a problem',
+    heroCtaDemo: 'Explore the demo',
+    mobileMenuLabel: 'Mobile navigation menu',
+    mobileCloseMenu: 'Close menu',
+    trustEyebrow: 'TRUST & ACCESSIBILITY',
+    trustHeading: 'Built for clarity, consent, and citizen control.',
+    trustSubheading:
+      'A civic assistant should never guess silently or hide behind unclear automation. Every step in NagrikSuno is designed to stay transparent and reversible.',
+    finalEyebrow: 'YOUR VOICE. YOUR NEIGHBOURHOOD.',
+    finalHeadlineMain: 'Every concern deserves',
+    finalHeadlineMuted: 'to be heard.',
+    finalSubheadline:
+      'Start with your voice. Let NagrikSuno help organise the rest.',
+    finalCtaReport: 'Report a problem',
+    finalCtaExplore: 'Explore the journey',
+    footerTagline:
+      'Your voice. Your neighbourhood. Your right to be heard. A voice-first civic complaint assistant designed for citizens across urban and rural India.',
+    footerExplore: 'Explore',
+    footerPrinciples: 'Principles',
+    footerJourney: 'Interactive journey',
+    footerHowItWorks: 'How it works',
+    footerWhatToReport: 'What you can report',
+    footerAllIndia: 'For all of India',
+    footerTrustPrivacy: 'Trust & privacy',
   },
   categories: {
     'road damage': 'Road damage',

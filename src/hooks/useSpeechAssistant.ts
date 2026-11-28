@@ -34,6 +34,7 @@ export function useSpeechAssistant(
   const [interimTranscript, setInterimTranscript] = useState('');
   const [audioLevels, setAudioLevels] = useState<number[]>(ZERO_BARS);
   const [errorKind, setErrorKind] = useState<SpeechErrorKind>(null);
+  const [ttsUnavailable, setTtsUnavailable] = useState(false);
 
   const finalCallbackRef = useRef<((text: string) => void) | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -150,13 +151,22 @@ export function useSpeechAssistant(
 
   const speakText = useCallback(
     (text: string) => {
+      setTtsUnavailable(false);
       ttsAdapter.speak(text, ttsLocale, {
         onStart: () => setSpeaking(true),
         onEnd: () => setSpeaking(false),
+        onUnavailable: () => {
+          setSpeaking(false);
+          setTtsUnavailable(true);
+        },
       });
     },
     [ttsAdapter, ttsLocale],
   );
+
+  useEffect(() => {
+    setTtsUnavailable(false);
+  }, [ttsLocale]);
 
   useEffect(() => {
     return () => {
@@ -173,6 +183,7 @@ export function useSpeechAssistant(
     interimTranscript,
     audioLevels,
     errorKind,
+    ttsUnavailable,
     clearError: () => setErrorKind(null),
     startListening,
     stopListening,

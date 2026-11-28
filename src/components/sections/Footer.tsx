@@ -1,4 +1,7 @@
+import { useI18n } from '../../i18n';
+
 export function Footer() {
+  const { dict } = useI18n();
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     el?.scrollIntoView({ behavior: 'smooth' });
@@ -31,15 +34,13 @@ export function Footer() {
               </span>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink2)]">
-              Your voice. Your neighbourhood. Your right to be heard. A
-              voice-first civic complaint assistant designed for citizens across
-              urban and rural India.
+              {dict.landing.footerTagline}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-8 text-sm sm:gap-14">
             <div>
-              <p className="font-semibold text-[var(--ink)]">Explore</p>
+              <p className="font-semibold text-[var(--ink)]">{dict.landing.footerExplore}</p>
               <ul className="mt-3 space-y-2 text-[var(--ink2)]">
                 <li>
                   <button
@@ -47,7 +48,7 @@ export function Footer() {
                     onClick={() => scrollTo('discover')}
                     className="hover:text-[var(--ink)]"
                   >
-                    Interactive journey
+                    {dict.landing.footerJourney}
                   </button>
                 </li>
                 <li>
@@ -56,7 +57,7 @@ export function Footer() {
                     onClick={() => scrollTo('how-it-works')}
                     className="hover:text-[var(--ink)]"
                   >
-                    How it works
+                    {dict.landing.footerHowItWorks}
                   </button>
                 </li>
                 <li>
@@ -65,14 +66,14 @@ export function Footer() {
                     onClick={() => scrollTo('what-you-can-report')}
                     className="hover:text-[var(--ink)]"
                   >
-                    What you can report
+                    {dict.landing.footerWhatToReport}
                   </button>
                 </li>
               </ul>
             </div>
 
             <div>
-              <p className="font-semibold text-[var(--ink)]">Principles</p>
+              <p className="font-semibold text-[var(--ink)]">{dict.landing.footerPrinciples}</p>
               <ul className="mt-3 space-y-2 text-[var(--ink2)]">
                 <li>
                   <button
@@ -80,7 +81,7 @@ export function Footer() {
                     onClick={() => scrollTo('for-everyone')}
                     className="hover:text-[var(--ink)]"
                   >
-                    For all of India
+                    {dict.landing.footerAllIndia}
                   </button>
                 </li>
                 <li>
@@ -89,7 +90,7 @@ export function Footer() {
                     onClick={() => scrollTo('about')}
                     className="hover:text-[var(--ink)]"
                   >
-                    Trust &amp; privacy
+                    {dict.landing.footerTrustPrivacy}
                   </button>
                 </li>
               </ul>

@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Shield } from 'lucide-react';
 import { useRef } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useI18n } from '../../i18n';
 import { TRUST_PRINCIPLES } from '../../lib/assets';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -11,6 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 export function TrustSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const reducedMotion = useReducedMotion();
+  const { dict } = useI18n();
 
   useGSAP(
     () => {
@@ -52,15 +54,13 @@ export function TrustSection() {
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-[var(--teal-dark)]">
             <Shield className="h-3.5 w-3.5" />
-            <span>TRUST &amp; ACCESSIBILITY</span>
+            <span>{dict.landing.trustEyebrow}</span>
           </div>
           <h2 className="font-display mt-3 text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--ink)] [text-wrap:balance]">
-            Built for clarity, consent, and citizen control.
+            {dict.landing.trustHeading}
           </h2>
           <p className="mt-4 text-base leading-relaxed text-[var(--ink2)]">
-            A civic assistant should never guess silently or hide behind unclear
-            automation. Every step in NagrikSuno is designed to stay transparent
-            and reversible.
+            {dict.landing.trustSubheading}
           </p>
         </div>
 

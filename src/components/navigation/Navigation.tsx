@@ -53,7 +53,7 @@ export function Navigation({
             : 'bg-white/65 backdrop-blur-xs'
         }`}
       >
-        <div className="mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-7 lg:h-[76px] lg:px-9">
+        <div className="mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-2 px-3 sm:gap-6 sm:px-7 lg:h-[76px] lg:px-9">
           {/* Zone 1: Brand wordmark + obsidian/mint voice emblem */}
           <a
             href="#home"
@@ -108,7 +108,7 @@ export function Navigation({
           </nav>
 
           {/* Zone 3: Language selector + High-contrast obsidian primary CTA button */}
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <LanguageSelector
               value={uiLanguage}
               uiLanguage={uiLanguage}
@@ -119,10 +119,10 @@ export function Navigation({
             <button
               type="button"
               onClick={onOpenReportDemo}
-              className="btn-press group flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#256B83] px-4 text-[13px] font-semibold whitespace-nowrap text-white shadow-xs hover:bg-[#1D586D] sm:h-[42px] sm:px-5 sm:text-[13.5px]"
+              className="btn-press group flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#256B83] px-2.5 text-[12px] font-semibold whitespace-nowrap text-white shadow-xs hover:bg-[#1D586D] sm:h-[42px] sm:gap-2 sm:px-5 sm:text-[13.5px]"
             >
               <span>{dict.nav.reportProblem}</span>
-              <ArrowRight className="h-4 w-4 text-white/90 transition-transform duration-200 group-hover:translate-x-0.5" />
+              <ArrowRight className="h-3.5 w-3.5 text-white/90 transition-transform duration-200 group-hover:translate-x-0.5 sm:h-4 sm:w-4" />
             </button>
 
             <button
@@ -130,7 +130,7 @@ export function Navigation({
               onClick={() => setMobileOpen(true)}
               aria-label={dict.nav.openMenu}
               aria-expanded={mobileOpen}
-              className="btn-press flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] lg:hidden"
+              className="btn-press flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] sm:h-10 sm:w-10 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -144,6 +144,9 @@ export function Navigation({
         onNavigate={handleNavigate}
         onOpenReportDemo={onOpenReportDemo}
         links={navLinks}
+        reportLabel={dict.nav.reportProblem}
+        closeMenuLabel={dict.landing.mobileCloseMenu}
+        menuAriaLabel={dict.landing.mobileMenuLabel}
       />
     </>
   );
