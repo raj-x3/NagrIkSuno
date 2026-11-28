@@ -19,7 +19,10 @@ import { OrganiseSection } from './components/story/OrganiseSection';
 import { ReviewSection } from './components/story/ReviewSection';
 import { SavedSection } from './components/story/SavedSection';
 import { VoiceSection } from './components/story/VoiceSection';
-import type { AppLanguage } from '../shared/complaintSchema';
+import type {
+  EnabledLanguageCode,
+  LanguageRolesState,
+} from '../shared/languages';
 import {
   CivicCategory,
   ComplaintFormState,
@@ -38,7 +41,12 @@ export default function App() {
   const [complaint, setComplaint] = useState<ComplaintFormState>(DEFAULT_COMPLAINT);
   const [confirmed, setConfirmed] = useState(false);
   const [voiceLang, setVoiceLang] = useState<VoiceLang>('english');
-  const [reportLang, setReportLang] = useState<AppLanguage>('en');
+  const [languageRoles, setLanguageRoles] = useState<LanguageRolesState>({
+    uiLanguage: 'en',
+    speechInputLanguage: 'en',
+    assistantLanguage: 'en',
+    documentLanguage: 'en',
+  });
   const [activeChapterId, setActiveChapterId] = useState<string>('home');
   const [chapterNavVisible, setChapterNavVisible] = useState<boolean>(false);
 
@@ -110,10 +118,24 @@ export default function App() {
     setDemoModalOpen(true);
   };
 
+  const handleGlobalLanguageChange = (next: EnabledLanguageCode) => {
+    setLanguageRoles((prev) => ({
+      ...prev,
+      uiLanguage: next,
+      speechInputLanguage: next,
+      assistantLanguage: next,
+    }));
+    setVoiceLang(next === 'hi' ? 'hindi' : 'english');
+  };
+
   return (
     <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       {/* 1. Fixed Navigation */}
-      <Navigation onOpenReportDemo={() => openDemo()} />
+      <Navigation
+        uiLanguage={languageRoles.uiLanguage}
+        onChangeUiLanguage={handleGlobalLanguageChange}
+        onOpenReportDemo={() => openDemo()}
+      />
 
       <main>
         {/* 2. Hero + Scroll-Driven "Every Report Starts a Change." + Story Journey Sections */}
@@ -160,10 +182,13 @@ export default function App() {
       <ReportDemoModal
         isOpen={demoModalOpen}
         initialCategory={selectedCategory}
-        language={reportLang}
-        onChangeLanguage={(lang) => {
-          setReportLang(lang);
-          setVoiceLang(lang === 'hi' ? 'hindi' : 'english');
+        languageRoles={languageRoles}
+        onChangeLanguageRoles={(updater) => {
+          setLanguageRoles((prev) => {
+            const next = typeof updater === 'function' ? updater(prev) : updater;
+            setVoiceLang(next.uiLanguage === 'hi' ? 'hindi' : 'english');
+            return next;
+          });
         }}
         onClose={() => setDemoModalOpen(false)}
       />

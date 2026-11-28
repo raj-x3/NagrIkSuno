@@ -1,19 +1,47 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #F8FAF8;
-  --paper: #F2F8F6;
+  /* Civic Slate Design System */
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --surface-secondary: #F0F3F6;
+  --surface-blue: #EAF2F6;
+
+  --text-primary: #172B3A;
+  --text-secondary: #526579;
+  --text-muted: #8291A0;
+
+  --primary: #256B83;
+  --primary-hover: #1D586D;
+  --primary-soft: #EAF2F6;
+
+  --border: #DCE5EC;
+  --border-strong: #C8D4DE;
+
+  --success: #218567;
+  --success-soft: #E8F4EF;
+
+  --warning: #B7791F;
+  --warning-soft: #FAF2E5;
+
+  --danger: #B54747;
+  --danger-soft: #FBECEC;
+
   --white: #FFFFFF;
-  --ink: #111315;
-  --ink2: #5D666D;
-  --muted: #949CA4;
-  --teal: #75B9A8;
-  --teal-dark: #3B7E6D;
-  --mint: #BFE7D9;
-  --mint-soft: #E5F2ED;
-  --aqua: #DCEFF1;
-  --peach: #F3D7CA;
-  --line: #E5EDE9;
+
+  /* Mapped legacy aliases so entire app adopts Civic Slate */
+  --paper: #F0F3F6;
+  --ink: #172B3A;
+  --ink2: #526579;
+  --muted: #8291A0;
+  --teal: #256B83;
+  --teal-dark: #1D586D;
+  --mint: #C8D4DE;
+  --mint-soft: #EAF2F6;
+  --aqua: #EAF2F6;
+  --peach: #FAF2E5;
+  --line: #DCE5EC;
+
   --sans: "Inter", system-ui, -apple-system, sans-serif;
   --display: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -193,11 +221,118 @@ h1, h2, h3, h4, .font-display {
   animation: hero-draw-check 0.55s ease-out;
 }
 
+@keyframes civic-wave {
+  0%, 100% {
+    transform: scaleY(0.38);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.civic-wave-bar {
+  animation: civic-wave 1.1s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes civic-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  70% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+.civic-recording-ring {
+  animation: civic-ring 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes mic-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.16;
+  }
+}
+
+.mic-breathe {
+  animation: mic-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes field-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.field-reveal {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.field-reveal.is-revealed {
+  animation: field-reveal 0.3s ease-out both;
+}
+
+/* Scoped Civic Slate Design System for Reporting Workspace */
+.civic-slate {
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --surface-secondary: #F0F3F6;
+  --surface-blue: #EAF2F6;
+
+  --text-primary: #172B3A;
+  --text-secondary: #526579;
+  --text-muted: #8291A0;
+
+  --primary: #256B83;
+  --primary-hover: #1D586D;
+  --primary-soft: #EAF2F6;
+
+  --border: #DCE5EC;
+  --border-strong: #C8D4DE;
+
+  --success: #218567;
+  --success-soft: #E8F4EF;
+
+  --warning: #B7791F;
+  --warning-soft: #FAF2E5;
+
+  --danger: #B54747;
+  --danger-soft: #FBECEC;
+
+  --white: #FFFFFF;
+}
+
 /* Reduced motion overrides */
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse,
   .animate-ping,
-  .animate-bounce {
+  .animate-bounce,
+  .mic-breathe,
+  .civic-recording-ring,
+  .civic-wave-bar {
+    animation: none !important;
+  }
+  .field-reveal,
+  .field-reveal.is-revealed {
+    opacity: 1;
+    transform: none;
     animation: none !important;
   }
 }

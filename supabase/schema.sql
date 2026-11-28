@@ -8,6 +8,8 @@ create table if not exists public.complaints (
   reference_code text not null unique,
   user_id uuid not null references auth.users(id) on delete cascade,
   language text not null check (language in ('en', 'hi')),
+  conversation_language text not null default 'en' check (conversation_language in ('en', 'hi')),
+  document_language text not null default 'en' check (document_language in ('en', 'hi')),
   category text not null check (
     category in (
       'road damage',
@@ -31,10 +33,18 @@ create table if not exists public.complaints (
   confirmed_at timestamptz not null default now()
 );
 
+alter table public.complaints
+  add column if not exists conversation_language text not null default 'en' check (conversation_language in ('en', 'hi'));
+alter table public.complaints
+  add column if not exists document_language text not null default 'en' check (document_language in ('en', 'hi'));
+
 create index if not exists complaints_user_id_created_at_idx
   on public.complaints (user_id, created_at desc);
 
 alter table public.complaints enable row level security;
+
+grant usage on schema public to authenticated;
+grant select, insert on public.complaints to authenticated;
 
 drop policy if exists "Citizens can read own complaints" on public.complaints;
 create policy "Citizens can read own complaints"

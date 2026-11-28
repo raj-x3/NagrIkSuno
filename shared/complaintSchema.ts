@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { EnabledLanguageCode } from './languages.ts';
 
 export const COMPLAINT_CATEGORIES = [
   'road damage',
@@ -11,7 +12,7 @@ export const COMPLAINT_CATEGORIES = [
 ] as const;
 
 export type ComplaintCategoryValue = (typeof COMPLAINT_CATEGORIES)[number];
-export type AppLanguage = 'en' | 'hi';
+export type AppLanguage = EnabledLanguageCode;
 
 export const ComplaintFieldsSchema = z.object({
   category: z.enum(COMPLAINT_CATEGORIES),
@@ -37,6 +38,7 @@ export type ConversationHistoryItem = z.infer<
 export const AiTurnRequestSchema = z.object({
   transcript: z.string().trim().min(1).max(1500),
   language: z.enum(['en', 'hi']),
+  documentLanguage: z.enum(['en', 'hi']).optional(),
   currentFields: ComplaintFieldsSchema,
   history: z.array(ConversationHistoryItemSchema).max(20).default([]),
 });
@@ -60,6 +62,8 @@ export type AiTurnResponse = z.infer<typeof AiTurnResponseSchema>;
 
 export const CreateComplaintRequestSchema = z.object({
   language: z.enum(['en', 'hi']),
+  conversationLanguage: z.enum(['en', 'hi']).optional(),
+  documentLanguage: z.enum(['en', 'hi']).optional(),
   category: z.enum(COMPLAINT_CATEGORIES),
   title: z.string().trim().min(2).max(180),
   location: z.string().trim().min(2).max(240),
@@ -77,6 +81,8 @@ export interface SavedComplaintRecord {
   reference_code: string;
   user_id: string;
   language: AppLanguage;
+  conversation_language?: AppLanguage;
+  document_language?: AppLanguage;
   category: ComplaintCategoryValue;
   title: string;
   location: string;

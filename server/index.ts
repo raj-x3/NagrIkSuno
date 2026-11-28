@@ -13,21 +13,42 @@ import {
 
 const PORT = Number(process.env.PORT || 3001);
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY?.trim() || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-3-flash-preview';
+const GEMINI_PROVIDER =
+  process.env.GEMINI_PROVIDER?.trim().toLowerCase() === 'vertex'
+    ? 'vertex'
+    : 'developer';
 const SUPABASE_URL = process.env.SUPABASE_URL?.trim() || '';
 const SUPABASE_SERVICE_ROLE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || '';
+const SUPABASE_ANON_KEY =
+  process.env.SUPABASE_ANON_KEY?.trim() ||
+  process.env.VITE_SUPABASE_ANON_KEY?.trim() ||
+  '';
 
 const aiClient = GEMINI_API_KEY
-  ? new GoogleGenAI({ apiKey: GEMINI_API_KEY })
+  ? new GoogleGenAI({
+      apiKey: GEMINI_API_KEY,
+      vertexai: GEMINI_PROVIDER === 'vertex',
+    })
   : null;
 
-const supabaseAdmin: SupabaseClient | null =
-  SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
-    ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+const supabaseAuthClient: SupabaseClient | null =
+  SUPABASE_URL && (SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY)
+    ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY, {
         auth: { persistSession: false, autoRefreshToken: false },
       })
     : null;
+
+function createUserDbClient(token: string): SupabaseClient | null {
+  if (!SUPABASE_URL) return null;
+  if (SUPABASE_SERVICE_ROLE_KEY) return supabaseAuthClient;
+  if (!SUPABASE_ANON_KEY) return null;
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+}
 
 const app = express();
 app.disable('x-powered-by');
@@ -76,13 +97,13 @@ const aiRateLimiter = createRateLimiter(30, 60_000);
 const complaintsRateLimiter = createRateLimiter(60, 60_000);
 
 async function requireCitizenUser(req: Request, res: Response) {
-  if (!supabaseAdmin) {
+  if (!supabaseAuthClient) {
     sendError(
       res,
       503,
       'SUPABASE_NOT_CONFIGURED',
-      'Database is not configured on the server yet. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to .env.',
-      'सर्वर पर डेटाबेस कॉन्फ़िगर नहीं है। कृपया .env में SUPABASE_URL और SUPABASE_SERVICE_ROLE_KEY जोड़ें।',
+      'Database is not configured on the server yet. Add SUPABASE_URL and SUPABASE_ANON_KEY (or SUPABASE_SERVICE_ROLE_KEY) to .env.',
+      'सर्वर पर डेटाबेस कॉन्फ़िगर नहीं है। कृपया .env में SUPABASE_URL और SUPABASE_ANON_KEY जोड़ें।',
     );
     return null;
   }
@@ -102,7 +123,7 @@ async function requireCitizenUser(req: Request, res: Response) {
     return null;
   }
 
-  const { data, error } = await supabaseAdmin.auth.getUser(token);
+  const { data, error } = await supabaseAuthClient.auth.getUser(token);
   if (error || !data?.user) {
     sendError(
       res,
@@ -114,7 +135,19 @@ async function requireCitizenUser(req: Request, res: Response) {
     return null;
   }
 
-  return data.user;
+  const db = createUserDbClient(token);
+  if (!db) {
+    sendError(
+      res,
+      503,
+      'SUPABASE_NOT_CONFIGURED',
+      'Database client could not be initialized.',
+      'डेटाबेस क्लाइंट प्रारंभ नहीं हो सका।',
+    );
+    return null;
+  }
+
+  return { user: data.user, db };
 }
 
 function generateReferenceCode(): string {
@@ -127,8 +160,9 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     geminiConfigured: Boolean(aiClient),
+    geminiProvider: GEMINI_PROVIDER,
     geminiModel: GEMINI_MODEL,
-    supabaseConfigured: Boolean(supabaseAdmin),
+    supabaseConfigured: Boolean(supabaseAuthClient),
     timestamp: new Date().toISOString(),
   });
 });
@@ -155,29 +189,40 @@ app.post('/api/ai/turn', aiRateLimiter, async (req, res) => {
     );
   }
 
-  const { transcript, language, currentFields, history } = parsed.data;
+  const {
+    transcript,
+    language,
+    documentLanguage = language,
+    currentFields,
+    history,
+  } = parsed.data;
 
-  const targetLangLabel =
-    language === 'hi'
+  const langPromptName = (code: 'en' | 'hi') =>
+    code === 'hi'
       ? 'Hindi (clear, respectful Devanagari script)'
       : 'English (clear, polite Indian civic tone)';
+
+  const assistantLangLabel = langPromptName(language);
+  const documentLangLabel = langPromptName(documentLanguage);
 
   const systemInstruction = `You are NagrikSuno, a calm, helpful civic-reporting assistant for Indian citizens.
 Your job is to extract structured complaint details from the citizen's spoken or typed message and ask ONE concise follow-up question if critical details are still missing.
 
 CRITICAL RULES:
-1. Respond ONLY in ${targetLangLabel} for assistantReply, title, and authoritySuggestion (and translate/keep description clean in the citizen's language).
-2. NEVER invent, guess, or fabricate an address, sector, street name, landmark, or duration. If the citizen did not state a field, leave it as "" (empty string) or preserve the existing non-empty value from currentFields.
-3. Preserve all already-known non-empty values in currentFields unless the citizen explicitly corrects them.
-4. "category" MUST be exactly one of: ${COMPLAINT_CATEGORIES.join(', ')}.
-5. Ask at most ONE concise follow-up question at a time in assistantReply. Priority of missing fields:
+1. Respond in ${assistantLangLabel} for "assistantReply".
+2. Write the structured complaint fields ("title", "description", "authoritySuggestion") in ${documentLangLabel}.
+3. NEVER invent, guess, or fabricate an address, sector, street name, landmark, or duration. If the citizen did not state a field, leave it as "" (empty string) or preserve the existing non-empty value from currentFields.
+4. Preserve all already-known non-empty values in currentFields unless the citizen explicitly updates or corrects them.
+5. "category" MUST be exactly one of: ${COMPLAINT_CATEGORIES.join(', ')}.
+6. Ask at most ONE concise follow-up question at a time in assistantReply. Priority of missing fields:
    - First: location (where is the issue?)
    - Second: landmark (nearest park, school, temple, crossing, etc.)
    - Optional: duration (how long has it been unresolved?)
-6. Set "readyForReview" to true when category, description, and location are all non-empty (and either landmark is known or you have already asked for details). When readyForReview is true, set assistantReply to a brief confirmation inviting the citizen to review and submit their draft.`;
+7. Set "readyForReview" to true when category, description, and location are all non-empty (and either landmark is known or you have already asked for details). When readyForReview is true, set assistantReply to a brief confirmation inviting the citizen to review and submit their draft.`;
 
   const prompt = JSON.stringify({
-    selectedLanguage: language,
+    assistantConversationLanguage: language,
+    finalDocumentLanguage: documentLanguage,
     currentFields,
     conversationHistory: history.slice(-10),
     latestCitizenMessage: transcript,
@@ -276,8 +321,9 @@ CRITICAL RULES:
 });
 
 app.post('/api/complaints', complaintsRateLimiter, async (req, res) => {
-  const user = await requireCitizenUser(req, res);
-  if (!user || !supabaseAdmin) return;
+  const auth = await requireCitizenUser(req, res);
+  if (!auth) return;
+  const { user, db } = auth;
 
   const parsed = CreateComplaintRequestSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -294,30 +340,55 @@ app.post('/api/complaints', complaintsRateLimiter, async (req, res) => {
   const nowIso = new Date().toISOString();
 
   // Retry up to 3 times on the tiny chance of a reference_code collision
+  const basePayload = {
+    user_id: user.id,
+    language: input.language,
+    category: input.category,
+    title: input.title,
+    location: input.location,
+    landmark: input.landmark,
+    duration: input.duration,
+    description: input.description,
+    suggested_authority: input.authoritySuggestion,
+    photo_path: input.photoPath ?? null,
+    status: 'confirmed',
+    confirmed_at: nowIso,
+  };
+
+  let includeSplitLangCols = true;
+
   for (let attempt = 0; attempt < 3; attempt++) {
     const referenceCode = generateReferenceCode();
-    const { data, error } = await supabaseAdmin
+    const row = includeSplitLangCols
+      ? {
+          ...basePayload,
+          reference_code: referenceCode,
+          conversation_language: input.conversationLanguage ?? input.language,
+          document_language: input.documentLanguage ?? input.language,
+        }
+      : {
+          ...basePayload,
+          reference_code: referenceCode,
+        };
+
+    const { data, error } = await db
       .from('complaints')
-      .insert({
-        reference_code: referenceCode,
-        user_id: user.id,
-        language: input.language,
-        category: input.category,
-        title: input.title,
-        location: input.location,
-        landmark: input.landmark,
-        duration: input.duration,
-        description: input.description,
-        suggested_authority: input.authoritySuggestion,
-        photo_path: input.photoPath ?? null,
-        status: 'confirmed',
-        confirmed_at: nowIso,
-      })
+      .insert(row)
       .select()
       .single();
 
     if (!error && data) {
       return res.status(201).json({ complaint: data });
+    }
+
+    // Graceful fallback if DB hasn't run ALTER TABLE for split language columns yet
+    if (
+      includeSplitLangCols &&
+      (error?.code === '42703' || error?.code === 'PGRST204')
+    ) {
+      includeSplitLangCols = false;
+      attempt--;
+      continue;
     }
 
     if (error?.code !== '23505') {
@@ -342,10 +413,11 @@ app.post('/api/complaints', complaintsRateLimiter, async (req, res) => {
 });
 
 app.get('/api/complaints', complaintsRateLimiter, async (req, res) => {
-  const user = await requireCitizenUser(req, res);
-  if (!user || !supabaseAdmin) return;
+  const auth = await requireCitizenUser(req, res);
+  if (!auth) return;
+  const { user, db } = auth;
 
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await db
     .from('complaints')
     .select('*')
     .eq('user_id', user.id)
@@ -388,6 +460,6 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 
 app.listen(PORT, () => {
   console.log(
-    `[nagriksuno-api] listening on http://localhost:${PORT} (Gemini: ${Boolean(aiClient)}, Model: ${GEMINI_MODEL}, Supabase: ${Boolean(supabaseAdmin)})`,
+    `[nagriksuno-api] listening on http://localhost:${PORT} (Gemini: ${Boolean(aiClient)}, Model: ${GEMINI_MODEL}, Supabase: ${Boolean(supabaseAuthClient)})`,
   );
 });

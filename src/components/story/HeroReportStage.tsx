@@ -15,7 +15,7 @@ export function Wave() {
       {Array.from({ length: 40 }, (_, i) => (
         <i
           key={i}
-          className="hero-wave-bar block w-[3px] rounded-[5px] bg-[#75b9a8]"
+          className="hero-wave-bar block w-[3px] rounded-[5px] bg-[#256B83]"
           style={{
             height: `${13 + Math.abs(Math.sin(i * 0.87) * Math.cos(i * 0.18)) * 84}%`,
             animationDelay: `${i * -0.073}s`,
@@ -68,12 +68,12 @@ export function HeroReportStage({
   return (
     <div className="hero-appear mx-auto grid w-full max-w-[1250px] grid-cols-1 items-center gap-[18px] min-[900px]:grid-cols-[1fr_1.25fr] min-[900px]:gap-[8%]">
       <div>
-        <span className="font-mono-tabular flex items-center gap-2.5 text-[12px] font-semibold tracking-[0.095em] text-[#456d60]">
+        <span className="font-mono-tabular flex items-center gap-2.5 text-[12px] font-semibold tracking-[0.095em] text-[#256B83]">
           <Mic className="h-[14px] w-[14px]" /> VOICE ASSISTANT
         </span>
         <h2
           key={phase <= 3 ? 'h-speak' : phase === 4 ? 'h-organise' : 'h-review'}
-          className="hero-appear font-display my-5 text-[clamp(2.125rem,4vw,4.5rem)] leading-[1.03] font-normal tracking-[-0.05em] text-[#293633]"
+          className="hero-appear font-display my-5 text-[clamp(2.125rem,4vw,4.5rem)] leading-[1.03] font-normal tracking-[-0.05em] text-[#172B3A]"
         >
           {phase <= 3
             ? 'Can you tell me what happened?'
@@ -82,7 +82,7 @@ export function HeroReportStage({
               : 'Review your complaint.'}
         </h2>
         <Wave />
-        <p className="text-[17px] leading-[1.45] text-[#293633] min-[900px]:text-[21px]">
+        <p className="text-[17px] leading-[1.45] text-[#172B3A] min-[900px]:text-[21px]">
           “
           {phase === 3
             ? lines
@@ -94,7 +94,7 @@ export function HeroReportStage({
         </p>
         <p
           key={phase <= 3 ? 'm-speak' : phase === 4 ? 'm-organise' : 'm-review'}
-          className="hero-appear mt-4 text-[14px] text-[#566760]"
+          className="hero-appear mt-4 text-[14px] text-[#526579]"
         >
           {phase === 4
             ? 'Thank you. I’ve added that important location detail.'
@@ -105,24 +105,24 @@ export function HeroReportStage({
       </div>
 
       <article
-        className="hero-develop rounded-[12px] border border-[#d9e5de] bg-white p-[clamp(16px,2.4vw,38px)] shadow-[0_7px_35px_rgba(39,75,56,0.043)]"
+        className="hero-develop rounded-[12px] border border-[#DCE5EC] bg-white p-[clamp(16px,2.4vw,38px)] shadow-[0_7px_35px_rgba(39,75,56,0.043)]"
         aria-label="Complaint document"
       >
         {saved ? (
           <div className="hero-appear">
-            <Check className="hero-draw-check h-10 w-10 text-[#408772]" />
+            <Check className="hero-draw-check h-10 w-10 text-[#218567]" />
             <h3
               ref={resultRef}
               tabIndex={-1}
-              className="font-display my-[15px] text-[26px] leading-[1.15] font-medium tracking-[-0.035em] text-[#293633]"
+              className="font-display my-[15px] text-[26px] leading-[1.15] font-medium tracking-[-0.035em] text-[#172B3A]"
             >
               Your complaint has been saved!
             </h3>
-            <p className="my-3.5 text-[#566760]">
+            <p className="my-3.5 text-[#526579]">
               {record.Category} · {record.Location}
             </p>
-            <b className="font-mono text-[#293633]">{saved}</b>
-            <p className="my-3.5 text-[14px] text-[#566760]">
+            <b className="font-mono text-[#172B3A]">{saved}</b>
+            <p className="my-3.5 text-[14px] text-[#526579]">
               {local ? 'Saved on this device.' : 'Saved for this session.'} This demo
               reference is issued by NagrikSuno. Government filing requires a
               separate submission.
@@ -130,7 +130,7 @@ export function HeroReportStage({
             <button
               type="button"
               onClick={() => setSaved('')}
-              className="btn-press inline-flex items-center justify-center rounded-full border border-[#bbcec5] bg-white px-[23px] py-[14px] text-[15px] font-semibold text-[#183b33] transition-colors hover:border-[#75b9a8]"
+              className="btn-press inline-flex items-center justify-center rounded-full border border-[#C8D4DE] bg-white px-[23px] py-[14px] text-[15px] font-semibold text-[#172B3A] transition-colors hover:border-[#256B83]"
             >
               Back to review
             </button>
@@ -138,14 +138,14 @@ export function HeroReportStage({
         ) : (
           <>
             <div className="flex items-center justify-between text-[#526d60]">
-              <span className="font-mono-tabular text-[12px] font-semibold tracking-[0.095em] text-[#456d60]">
+              <span className="font-mono-tabular text-[12px] font-semibold tracking-[0.095em] text-[#256B83]">
                 CIVIC REPORT
               </span>
-              <span className="font-mono-tabular rounded-[10px] bg-[#eaf5ef] px-2 py-1 text-[12px] font-medium text-[#526d60]">
+              <span className="font-mono-tabular rounded-[10px] bg-[#EAF2F6] px-2 py-1 text-[12px] font-medium text-[#526d60]">
                 {edit ? 'Editing' : phase < 5 ? 'Draft' : 'Ready for review'}
               </span>
             </div>
-            <h3 className="font-display my-[15px] text-[26px] leading-[1.15] font-medium tracking-[-0.035em] text-[#293633]">
+            <h3 className="font-display my-[15px] text-[26px] leading-[1.15] font-medium tracking-[-0.035em] text-[#172B3A]">
               Neighbourhood complaint
             </h3>
             {Object.entries(record).map(([k, v], i) => {
@@ -153,7 +153,7 @@ export function HeroReportStage({
               return (
                 <div
                   key={k}
-                  className={`grid grid-cols-[95px_1fr] gap-2.5 border-t border-[#e5ede9] py-[9px] text-[15px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`grid grid-cols-[95px_1fr] gap-2.5 border-t border-[#DCE5EC] py-[9px] text-[15px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     waiting ? 'translate-y-2.5 opacity-0' : 'translate-y-0 opacity-100'
                   }`}
                 >
@@ -170,7 +170,7 @@ export function HeroReportStage({
                       onChange={(e) =>
                         setFields({ ...record, [k]: e.target.value })
                       }
-                      className="w-full rounded-[4px] border border-[#bfd0c7] bg-[#f8faf8] px-2.5 py-1.5 text-[15px] text-[#293633]"
+                      className="w-full rounded-[4px] border border-[#C8D4DE] bg-[#F5F7FA] px-2.5 py-1.5 text-[15px] text-[#172B3A]"
                     />
                   ) : (
                     <span className={!waiting ? 'hero-ink' : ''}>{v}</span>
@@ -178,7 +178,7 @@ export function HeroReportStage({
                 </div>
               );
             })}
-            <div className="my-2 flex items-center gap-2.5 text-[13px] text-[#293633]">
+            <div className="my-2 flex items-center gap-2.5 text-[13px] text-[#172B3A]">
               <img
                 src={ASSETS.heroStreet}
                 alt="Pothole evidence"
@@ -193,7 +193,7 @@ export function HeroReportStage({
                     type="button"
                     disabled={Object.values(record).some((v) => !v.trim())}
                     onClick={() => setEdit(false)}
-                    className="btn-press inline-flex items-center justify-center rounded-full bg-[#9bd4c4] px-[23px] py-[14px] text-[15px] font-semibold text-[#183b33] transition-colors hover:bg-[#86c5b4] disabled:opacity-45"
+                    className="btn-press inline-flex items-center justify-center rounded-full bg-[#256B83] px-[23px] py-[14px] text-[15px] font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1D586D] disabled:opacity-45"
                   >
                     Save changes
                   </button>
@@ -202,7 +202,7 @@ export function HeroReportStage({
                     <button
                       type="button"
                       onClick={save}
-                      className="btn-press inline-flex items-center gap-[9px] rounded-full bg-[#9bd4c4] px-[23px] py-[14px] text-[15px] font-semibold text-[#183b33] transition-colors hover:bg-[#86c5b4]"
+                      className="btn-press inline-flex items-center gap-[9px] rounded-full bg-[#256B83] px-[23px] py-[14px] text-[15px] font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1D586D]"
                     >
                       <Check className="h-4 w-4" />
                       Confirm details
@@ -210,9 +210,9 @@ export function HeroReportStage({
                     <button
                       type="button"
                       onClick={() => setEdit(true)}
-                      className="btn-press inline-flex items-center gap-[9px] bg-transparent text-[14px] font-medium text-[#293633] transition-colors hover:text-[#377b69]"
+                      className="btn-press inline-flex items-center gap-[9px] bg-transparent text-[14px] font-medium text-[#172B3A] transition-colors hover:text-[#1D586D]"
                     >
-                      <SquarePen className="h-[15px] w-[15px] text-[#467c6e]" />
+                      <SquarePen className="h-[15px] w-[15px] text-[#256B83]" />
                       Edit information
                     </button>
                   </>

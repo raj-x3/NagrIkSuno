@@ -873,7 +873,7 @@ export function HeroAndChangeShowcase({
       <section
         id="home"
         ref={heroSectionRef}
-        className={`relative bg-[#f8faf8] ${
+        className={`relative bg-[#F5F7FA] ${
           isDesktopStage ? 'h-[460vh]' : 'flex min-h-[max(600px,100svh)] flex-col justify-center py-16'
         }`}
         aria-label="Hero: Discover the problem"
@@ -910,12 +910,12 @@ export function HeroAndChangeShowcase({
                     : 'translate-y-0 opacity-100'
                 }`}
               >
-                <div className="hero-fade-item font-mono-tabular flex items-center gap-2.5 text-[12px] font-semibold tracking-[0.095em] text-[#456d60]">
-                  <span className="inline-block h-[2px] w-[29px] bg-[#75b9a8]" />
+                <div className="hero-fade-item font-mono-tabular flex items-center gap-2.5 text-[12px] font-semibold tracking-[0.095em] text-[#256B83]">
+                  <span className="inline-block h-[2px] w-[29px] bg-[#256B83]" />
                   <span>CIVIC REPORTING, REIMAGINED</span>
                 </div>
 
-                <h1 className="font-display mt-6 mb-5 text-[clamp(3.1rem,5.7vw,6.4rem)] leading-[1.025] font-normal tracking-[-0.05em] text-[#293633]">
+                <h1 className="font-display mt-6 mb-5 text-[clamp(3.1rem,5.7vw,6.4rem)] leading-[1.025] font-normal tracking-[-0.05em] text-[#172B3A]">
                   <span className="hero-line-reveal block will-change-transform">
                     See a problem?
                   </span>
@@ -923,11 +923,11 @@ export function HeroAndChangeShowcase({
                     Make your
                   </span>
                   <span className="hero-line-reveal block will-change-transform">
-                    <em className="not-italic text-[#4e9783]">voice</em> count.
+                    <em className="not-italic text-[#256B83]">voice</em> count.
                   </span>
                 </h1>
 
-                <p className="hero-fade-item max-w-[415px] text-[clamp(1rem,1.22vw,1.375rem)] leading-[1.5] text-[#566760]">
+                <p className="hero-fade-item max-w-[415px] text-[clamp(1rem,1.22vw,1.375rem)] leading-[1.5] text-[#526579]">
                   From damaged roads to water shortages, report problems in your
                   neighbourhood simply by speaking.
                 </p>
@@ -936,7 +936,7 @@ export function HeroAndChangeShowcase({
                   <button
                     type="button"
                     onClick={onOpenReportDemo}
-                    className="btn-press inline-flex items-center gap-[9px] rounded-full bg-[#9bd4c4] px-[23px] py-[14px] text-[15px] font-semibold text-[#183b33] transition-colors hover:bg-[#86c5b4]"
+                    className="btn-press inline-flex items-center gap-[9px] rounded-full bg-[#256B83] px-[23px] py-[14px] text-[15px] font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1D586D]"
                   >
                     <Mic className="h-[18px] w-[18px]" />
                     <span>Report a problem</span>
@@ -945,9 +945,9 @@ export function HeroAndChangeShowcase({
                   <button
                     type="button"
                     onClick={() => scrollToHeroPhase(1)}
-                    className="btn-press inline-flex items-center gap-[9px] bg-transparent text-[14px] font-medium text-[#293633] transition-colors hover:text-[#377b69]"
+                    className="btn-press inline-flex items-center gap-[9px] bg-transparent text-[14px] font-medium text-[#172B3A] transition-colors hover:text-[#1D586D]"
                   >
-                    <Play className="h-[15px] w-[15px] text-[#467c6e]" />
+                    <Play className="h-[15px] w-[15px] text-[#256B83]" />
                     <span>Explore the demo</span>
                   </button>
                 </div>
@@ -966,7 +966,7 @@ export function HeroAndChangeShowcase({
                 }`}
               >
                 <div
-                  className={`relative overflow-hidden rounded-[5px] bg-[#d5e3db] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`relative overflow-hidden rounded-[5px] bg-[#DCE5EC] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     heroPhase === 2 && isDesktopStage
                       ? 'hero-unmask hero-camera-flash h-full w-full'
                       : `h-[clamp(250px,40vh,430px)] ${heroPhase === 2 ? 'hero-camera-flash' : ''}`
@@ -994,8 +994,8 @@ export function HeroAndChangeShowcase({
 
                   {/* Top FIELD DEMO + Camera bar */}
                   <div className="pointer-events-none absolute inset-x-5 top-[19px] flex items-center justify-between text-white">
-                    <span className="font-mono-tabular inline-flex items-center gap-2 rounded-[3px] bg-[#f8faf8f0] px-[10px] py-[6px] text-[12px] font-medium tracking-[0.1em] text-[#294539]">
-                      <i className="inline-block h-[6px] w-[6px] animate-pulse rounded-full bg-[#519780]" />
+                    <span className="font-mono-tabular inline-flex items-center gap-2 rounded-[3px] bg-[#fffffff0] px-[10px] py-[6px] text-[12px] font-medium tracking-[0.1em] text-[#172B3A]">
+                      <i className="inline-block h-[6px] w-[6px] animate-pulse rounded-full bg-[#256B83]" />
                       FIELD DEMO
                     </span>
                     <Camera className="h-[18px] w-[18px] drop-shadow" />
@@ -1030,8 +1030,8 @@ export function HeroAndChangeShowcase({
 
                   {/* Photo attached pill in Phase 2 (Evidence) */}
                   {heroPhase === 2 && (
-                    <div className="hero-appear absolute right-[22px] bottom-[20px] inline-flex items-center gap-[10px] rounded-[30px] bg-[#e5f3ee] px-[13px] py-[7px] text-[13px] font-medium text-[#183b33] shadow-sm">
-                      <Check className="h-4 w-4 text-[#3b7e6d]" />
+                    <div className="hero-appear absolute right-[22px] bottom-[20px] inline-flex items-center gap-[10px] rounded-[30px] bg-[#E8F4EF] px-[13px] py-[7px] text-[13px] font-medium text-[#218567] shadow-sm">
+                      <Check className="h-4 w-4 text-[#218567]" />
                       <span>Photo attached</span>
                     </div>
                   )}
@@ -1039,7 +1039,7 @@ export function HeroAndChangeShowcase({
 
                 {/* Caption bar below framed photo (hidden in Phase 2 full-screen) */}
                 {heroPhase < 2 && (
-                  <div className="font-mono-tabular flex items-center justify-between pt-3 text-[12px] tracking-[0.095em] text-[#536961]">
+                  <div className="font-mono-tabular flex items-center justify-between pt-3 text-[12px] tracking-[0.095em] text-[#526579]">
                     <span className="inline-flex items-center gap-[10px] tracking-normal">
                       <MapPin className="h-[14px] w-[14px]" />
                       Sector 14, India
@@ -1106,16 +1106,16 @@ export function HeroAndChangeShowcase({
               key={heroPhase}
               className={`hero-appear z-20 ${
                 heroPhase === 2 && isDesktopStage
-                  ? 'absolute bottom-[116px] left-[8vw] w-auto rounded-[7px] bg-[#f8faf8f5] px-[22px] py-[18px] shadow-sm'
+                  ? 'absolute bottom-[116px] left-[8vw] w-auto rounded-[7px] bg-[#fffffff5] px-[22px] py-[18px] shadow-sm'
                   : 'min-[900px]:absolute min-[900px]:left-[5vw] min-[900px]:w-[32%]'
               }`}
             >
-              <span className="font-mono-tabular block text-[12px] font-semibold tracking-[0.095em] text-[#456d60]">
+              <span className="font-mono-tabular block text-[12px] font-semibold tracking-[0.095em] text-[#256B83]">
                 {heroPhase === 1 ? 'CAMERA VIEW' : 'EVIDENCE'}
               </span>
 
               <h2
-                className={`font-display leading-[1.03] font-normal tracking-[-0.05em] text-[#293633] ${
+                className={`font-display leading-[1.03] font-normal tracking-[-0.05em] text-[#172B3A] ${
                   heroPhase === 2 && isDesktopStage
                     ? 'mt-2 mb-3.5 text-[clamp(26px,3.15vw,52px)]'
                     : 'my-5 text-[clamp(34px,4vw,72px)]'
@@ -1127,7 +1127,7 @@ export function HeroAndChangeShowcase({
               <button
                 type="button"
                 onClick={() => scrollToHeroPhase(heroPhase + 1)}
-                className="btn-press inline-flex items-center gap-[9px] rounded-full border border-[#bbcec5] bg-white px-[23px] py-[14px] text-[15px] font-semibold text-[#183b33] transition-colors hover:border-[#75b9a8]"
+                className="btn-press inline-flex items-center gap-[9px] rounded-full border border-[#C8D4DE] bg-white px-[23px] py-[14px] text-[15px] font-semibold text-[#172B3A] transition-colors hover:border-[#256B83]"
               >
                 {heroPhase === 1 ? 'Take photo' : 'Continue to voice'}
               </button>
@@ -1143,9 +1143,9 @@ export function HeroAndChangeShowcase({
           )}
 
           {/* Bottom Story Footer (nagriksuno 7 .storyFoot 01 / 06 + 2px mint progress line) */}
-          <div className="absolute inset-x-[5vw] bottom-0 flex h-[64px] items-center justify-between gap-4 border-t border-[#d5e1da] min-[900px]:h-[72px] min-[900px]:gap-6">
-            <div className="font-mono-tabular flex items-center gap-2.5 text-[12px] tracking-[0.095em] text-[#65766c]">
-              <b className="text-[17px] text-[#345e50]">
+          <div className="absolute inset-x-[5vw] bottom-0 flex h-[64px] items-center justify-between gap-4 border-t border-[#DCE5EC] min-[900px]:h-[72px] min-[900px]:gap-6">
+            <div className="font-mono-tabular flex items-center gap-2.5 text-[12px] tracking-[0.095em] text-[#526579]">
+              <b className="text-[17px] text-[#172B3A]">
                 {String(heroPhase + 1).padStart(2, '0')}
               </b>
               <span>/ 06</span>
@@ -1162,14 +1162,14 @@ export function HeroAndChangeShowcase({
                     aria-current={active ? 'step' : undefined}
                     onClick={() => scrollToHeroPhase(i)}
                     className={`font-mono-tabular flex items-center gap-[7px] bg-transparent py-2 text-[0px] tracking-normal transition-colors min-[900px]:py-0 min-[900px]:text-[12px] ${
-                      active ? 'font-semibold text-[#2e6656]' : 'text-[#60726a] hover:text-[#2e6656]'
+                      active ? 'font-semibold text-[#256B83]' : 'text-[#526579] hover:text-[#256B83]'
                     }`}
                   >
                     <i
                       className={`block h-[2px] transition-all duration-300 ${
                         active
-                          ? 'w-[20px] bg-[#559d86] min-[900px]:w-[28px]'
-                          : 'w-[13px] bg-[#ccd9d2] min-[900px]:w-[16px]'
+                          ? 'w-[20px] bg-[#256B83] min-[900px]:w-[28px]'
+                          : 'w-[13px] bg-[#DCE5EC] min-[900px]:w-[16px]'
                       }`}
                     />
                     {c}
@@ -1184,7 +1184,7 @@ export function HeroAndChangeShowcase({
                 aria-label="Previous chapter"
                 disabled={heroPhase === 0}
                 onClick={() => scrollToHeroPhase(heroPhase - 1)}
-                className="inline-flex h-[31px] w-[31px] items-center justify-center rounded-full border border-[#cfdbd5] bg-transparent text-[#293633] transition-colors hover:border-[#75b9a8] disabled:opacity-45 min-[900px]:h-[33px] min-[900px]:w-[33px]"
+                className="inline-flex h-[31px] w-[31px] items-center justify-center rounded-full border border-[#DCE5EC] bg-transparent text-[#172B3A] transition-colors hover:border-[#256B83] disabled:opacity-45 min-[900px]:h-[33px] min-[900px]:w-[33px]"
               >
                 <ChevronLeft className="h-[15px] w-[15px]" />
               </button>
@@ -1193,7 +1193,7 @@ export function HeroAndChangeShowcase({
                 aria-label="Next chapter"
                 disabled={heroPhase === HERO_CHAPTERS.length - 1}
                 onClick={() => scrollToHeroPhase(heroPhase + 1)}
-                className="inline-flex h-[31px] w-[31px] items-center justify-center rounded-full border border-[#cfdbd5] bg-transparent text-[#293633] transition-colors hover:border-[#75b9a8] disabled:opacity-45 min-[900px]:h-[33px] min-[900px]:w-[33px]"
+                className="inline-flex h-[31px] w-[31px] items-center justify-center rounded-full border border-[#DCE5EC] bg-transparent text-[#172B3A] transition-colors hover:border-[#256B83] disabled:opacity-45 min-[900px]:h-[33px] min-[900px]:w-[33px]"
               >
                 <ChevronRight className="h-[15px] w-[15px]" />
               </button>
@@ -1203,7 +1203,7 @@ export function HeroAndChangeShowcase({
           {isDesktopStage && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-full origin-left bg-[#75b9a8]"
+              className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-full origin-left bg-[#256B83]"
               style={{ transform: 'scaleX(var(--hero-progress, 0))' }}
             />
           )}

@@ -1,196 +1,177 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AppLanguage } from '../../shared/complaintSchema';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getLanguageConfig, type EnabledLanguageCode } from '../../shared/languages';
+import {
+  getSpeechRecognitionAdapter,
+  getTextToSpeechAdapter,
+  type SpeechErrorKind,
+} from '../lib/speechAdapters';
 
-interface BrowserSpeechRecognitionEvent extends Event {
-  resultIndex: number;
-  results: SpeechRecognitionResultList;
-}
+export type { SpeechErrorKind };
 
-interface BrowserSpeechRecognitionErrorEvent extends Event {
-  error: string;
-}
+const BAR_COUNT = 12;
+const ZERO_BARS = Array.from({ length: BAR_COUNT }, () => 0.14);
 
-interface BrowserSpeechRecognition extends EventTarget {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-  onresult: ((ev: BrowserSpeechRecognitionEvent) => void) | null;
-  onerror: ((ev: BrowserSpeechRecognitionErrorEvent) => void) | null;
-  onend: (() => void) | null;
-}
+export function useSpeechAssistant(
+  speechInputLanguage: EnabledLanguageCode,
+  assistantLanguage: EnabledLanguageCode = speechInputLanguage,
+) {
+  const sttAdapter = useMemo(
+    () => getSpeechRecognitionAdapter(speechInputLanguage),
+    [speechInputLanguage],
+  );
+  const ttsAdapter = useMemo(
+    () => getTextToSpeechAdapter(assistantLanguage),
+    [assistantLanguage],
+  );
+  const sttLocale = getLanguageConfig(speechInputLanguage).bcp47;
+  const ttsLocale = getLanguageConfig(assistantLanguage).bcp47;
 
-type SpeechRecognitionCtor = new () => BrowserSpeechRecognition;
-
-function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
-  if (typeof window === 'undefined') return null;
-  const win = window as unknown as {
-    SpeechRecognition?: SpeechRecognitionCtor;
-    webkitSpeechRecognition?: SpeechRecognitionCtor;
-  };
-  return win.SpeechRecognition || win.webkitSpeechRecognition || null;
-}
-
-export type SpeechErrorKind = 'permission' | 'no-speech' | 'generic' | null;
-
-export function useSpeechAssistant(language: AppLanguage) {
-  const [supported] = useState<boolean>(() => Boolean(getSpeechRecognitionCtor()));
+  const [supported, setSupported] = useState<boolean>(() =>
+    sttAdapter.isAvailable(sttLocale),
+  );
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState('');
+  const [audioLevels, setAudioLevels] = useState<number[]>(ZERO_BARS);
   const [errorKind, setErrorKind] = useState<SpeechErrorKind>(null);
-  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+
   const finalCallbackRef = useRef<((text: string) => void) | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const rafRef = useRef<number>(0);
+
+  const stopAudioMonitor = useCallback(() => {
+    if (rafRef.current) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      void audioCtxRef.current.close().catch(() => {});
+      audioCtxRef.current = null;
+    }
+    setAudioLevels(ZERO_BARS);
+  }, []);
+
+  const startAudioMonitor = useCallback(async () => {
+    if (
+      typeof navigator === 'undefined' ||
+      !navigator.mediaDevices?.getUserMedia
+    ) {
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!AudioCtx) return;
+
+      const ctx = new AudioCtx();
+      audioCtxRef.current = ctx;
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 64;
+      analyser.smoothingTimeConstant = 0.72;
+      source.connect(analyser);
+
+      const bins = new Uint8Array(analyser.frequencyBinCount);
+      const tick = () => {
+        analyser.getByteFrequencyData(bins);
+        const next: number[] = [];
+        for (let i = 0; i < BAR_COUNT; i++) {
+          const val = bins[i + 1] ?? 0;
+          next.push(Math.max(0.14, Math.min(1, val / 190)));
+        }
+        setAudioLevels(next);
+        rafRef.current = window.requestAnimationFrame(tick);
+      };
+      rafRef.current = window.requestAnimationFrame(tick);
+    } catch {
+      // If getUserMedia is unavailable or blocked, keep SpeechRecognition active without failing
+    }
+  }, []);
+
+  useEffect(() => {
+    setSupported(sttAdapter.isAvailable(sttLocale));
+  }, [sttAdapter, sttLocale]);
 
   const stopListening = useCallback(() => {
-    try {
-      recognitionRef.current?.stop();
-    } catch {
-      // ignore if already stopped
-    }
+    sttAdapter.stop();
+    stopAudioMonitor();
     setListening(false);
-  }, []);
+  }, [sttAdapter, stopAudioMonitor]);
 
   const stopSpeaking = useCallback(() => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    ttsAdapter.cancel();
     setSpeaking(false);
-  }, []);
+  }, [ttsAdapter]);
 
   const startListening = useCallback(
     (onFinalTranscript: (text: string) => void) => {
-      const Ctor = getSpeechRecognitionCtor();
-      if (!Ctor) return;
-
       stopSpeaking();
       setErrorKind(null);
       setInterimTranscript('');
       finalCallbackRef.current = onFinalTranscript;
 
-      try {
-        recognitionRef.current?.abort();
-      } catch {
-        // ignore
-      }
-
-      const recognition = new Ctor();
-      recognition.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
-      recognition.continuous = false;
-      recognition.interimResults = true;
-
-      let committedFinal = '';
-
-      recognition.onresult = (event) => {
-        let interim = '';
-        let finalChunk = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const result = event.results[i];
-          const text = result[0]?.transcript || '';
-          if (result.isFinal) {
-            finalChunk += text;
-          } else {
-            interim += text;
+      sttAdapter.start(sttLocale, {
+        onInterim: setInterimTranscript,
+        onFinal: (text) => {
+          stopAudioMonitor();
+          finalCallbackRef.current?.(text);
+        },
+        onListeningChange: (next) => {
+          setListening(next);
+          if (!next) {
+            stopAudioMonitor();
           }
-        }
-        setInterimTranscript(interim.trim());
-        if (finalChunk.trim()) {
-          committedFinal = `${committedFinal} ${finalChunk}`.trim();
-        }
-      };
+        },
+        onError: (kind) => {
+          stopAudioMonitor();
+          setErrorKind(kind);
+        },
+      });
 
-      recognition.onerror = (event) => {
-        if (
-          event.error === 'not-allowed' ||
-          event.error === 'service-not-allowed'
-        ) {
-          setErrorKind('permission');
-        } else if (event.error === 'no-speech') {
-          setErrorKind('no-speech');
-        } else if (event.error !== 'aborted') {
-          setErrorKind('generic');
-        }
-        setListening(false);
-        setInterimTranscript('');
-      };
-
-      recognition.onend = () => {
-        setListening(false);
-        setInterimTranscript('');
-        if (committedFinal && finalCallbackRef.current) {
-          finalCallbackRef.current(committedFinal);
-        }
-      };
-
-      recognitionRef.current = recognition;
-      try {
-        recognition.start();
-        setListening(true);
-      } catch {
-        setListening(false);
-        setErrorKind('generic');
-      }
+      void startAudioMonitor();
     },
-    [language, stopSpeaking],
+    [
+      startAudioMonitor,
+      stopAudioMonitor,
+      stopSpeaking,
+      sttAdapter,
+      sttLocale,
+    ],
   );
 
   const speakText = useCallback(
     (text: string) => {
-      if (
-        typeof window === 'undefined' ||
-        !('speechSynthesis' in window) ||
-        !text.trim()
-      ) {
-        return;
-      }
-
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      const targetPrefix = language === 'hi' ? 'hi' : 'en-IN';
-      const fallbackPrefix = language === 'hi' ? 'hi' : 'en';
-
-      const voices = window.speechSynthesis.getVoices();
-      const preferred =
-        voices.find((v) => v.lang.toLowerCase().startsWith(targetPrefix.toLowerCase())) ||
-        voices.find((v) => v.lang.toLowerCase().startsWith(fallbackPrefix));
-
-      if (preferred) {
-        utterance.voice = preferred;
-        utterance.lang = preferred.lang;
-      } else {
-        utterance.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
-      }
-
-      utterance.rate = 0.98;
-      utterance.onstart = () => setSpeaking(true);
-      utterance.onend = () => setSpeaking(false);
-      utterance.onerror = () => setSpeaking(false);
-
-      window.speechSynthesis.speak(utterance);
+      ttsAdapter.speak(text, ttsLocale, {
+        onStart: () => setSpeaking(true),
+        onEnd: () => setSpeaking(false),
+      });
     },
-    [language],
+    [ttsAdapter, ttsLocale],
   );
 
   useEffect(() => {
     return () => {
-      try {
-        recognitionRef.current?.abort();
-      } catch {
-        // ignore
-      }
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      sttAdapter.abort();
+      ttsAdapter.cancel();
+      stopAudioMonitor();
     };
-  }, []);
+  }, [stopAudioMonitor, sttAdapter, ttsAdapter]);
 
   return {
     supported,
     listening,
     speaking,
     interimTranscript,
+    audioLevels,
     errorKind,
     clearError: () => setErrorKind(null),
     startListening,

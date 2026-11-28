@@ -1,22 +1,32 @@
 import { ArrowRight, Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import type { EnabledLanguageCode } from '../../../shared/languages';
+import { getLocaleDictionary } from '../../locales';
+import { LanguageSelector } from '../common/LanguageSelector';
 import { MobileNavigation } from './MobileNavigation';
 
-const NAV_LINKS = [
-  { label: 'Journey', href: '#discover' },
-  { label: 'How it works', href: '#how-it-works' },
-  { label: 'What you can report', href: '#what-you-can-report' },
-  { label: 'For everyone', href: '#for-everyone' },
-  { label: 'About', href: '#about' },
-] as const;
-
 interface NavigationProps {
+  uiLanguage: EnabledLanguageCode;
+  onChangeUiLanguage: (lang: EnabledLanguageCode) => void;
   onOpenReportDemo: () => void;
 }
 
-export function Navigation({ onOpenReportDemo }: NavigationProps) {
+export function Navigation({
+  uiLanguage,
+  onChangeUiLanguage,
+  onOpenReportDemo,
+}: NavigationProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const dict = getLocaleDictionary(uiLanguage);
+
+  const navLinks = [
+    { label: dict.nav.journey, href: '#discover' },
+    { label: dict.nav.howItWorks, href: '#how-it-works' },
+    { label: dict.nav.whatYouCanReport, href: '#what-you-can-report' },
+    { label: dict.nav.forEveryone, href: '#for-everyone' },
+    { label: dict.nav.about, href: '#about' },
+  ];
 
   useEffect(() => {
     const onScroll = () => {
@@ -63,10 +73,10 @@ export function Navigation({ onOpenReportDemo }: NavigationProps) {
               aria-hidden="true"
               className="shrink-0"
             >
-              <rect width="32" height="32" rx="8" fill="#111315" />
+              <rect width="32" height="32" rx="8" fill="#172B3A" />
               <path
                 d="M9 16V16.01M13 11.5V20.5M17 8.5V23.5M21 12.5V19.5M24.5 15V17"
-                stroke="#BFE7D9"
+                stroke="#EAF2F6"
                 strokeWidth="2.3"
                 strokeLinecap="round"
               />
@@ -81,7 +91,7 @@ export function Navigation({ onOpenReportDemo }: NavigationProps) {
             className="hidden items-center gap-6 lg:flex lg:gap-7"
             aria-label="Primary navigation"
           >
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
@@ -97,21 +107,28 @@ export function Navigation({ onOpenReportDemo }: NavigationProps) {
             ))}
           </nav>
 
-          {/* Zone 3: High-contrast obsidian primary CTA button */}
+          {/* Zone 3: Language selector + High-contrast obsidian primary CTA button */}
           <div className="flex shrink-0 items-center gap-2.5">
+            <LanguageSelector
+              value={uiLanguage}
+              uiLanguage={uiLanguage}
+              onChange={onChangeUiLanguage}
+              compact
+            />
+
             <button
               type="button"
               onClick={onOpenReportDemo}
-              className="btn-press group flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[var(--ink)] px-4 text-[13px] font-semibold whitespace-nowrap text-white shadow-[0_2px_10px_rgba(17,19,21,0.12)] hover:bg-[#23272B] sm:h-[42px] sm:px-5 sm:text-[13.5px]"
+              className="btn-press group flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#256B83] px-4 text-[13px] font-semibold whitespace-nowrap text-white shadow-xs hover:bg-[#1D586D] sm:h-[42px] sm:px-5 sm:text-[13.5px]"
             >
-              <span>Report a problem</span>
-              <ArrowRight className="h-4 w-4 text-[var(--mint)] transition-transform duration-200 group-hover:translate-x-0.5" />
+              <span>{dict.nav.reportProblem}</span>
+              <ArrowRight className="h-4 w-4 text-white/90 transition-transform duration-200 group-hover:translate-x-0.5" />
             </button>
 
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation menu"
+              aria-label={dict.nav.openMenu}
               aria-expanded={mobileOpen}
               className="btn-press flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] lg:hidden"
             >
@@ -126,7 +143,7 @@ export function Navigation({ onOpenReportDemo }: NavigationProps) {
         onClose={() => setMobileOpen(false)}
         onNavigate={handleNavigate}
         onOpenReportDemo={onOpenReportDemo}
-        links={NAV_LINKS}
+        links={navLinks}
       />
     </>
   );
