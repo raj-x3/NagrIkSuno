@@ -4,39 +4,32 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AlertCircle, Clock, MapPin, Wrench } from 'lucide-react';
 import { useRef } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useI18n } from '../../i18n';
 import { ASSETS } from '../../lib/assets';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CALLOUTS = [
+const CALLOUT_META = [
   {
     icon: Wrench,
-    label: 'Road damage',
-    detail: 'Broken asphalt surface',
     posClass: 'top-[10%] left-[4%] sm:left-[6%]',
     fromX: -36,
     fromY: -22,
   },
   {
     icon: MapPin,
-    label: 'Location',
-    detail: 'Sector 14 residential lane',
     posClass: 'top-[12%] right-[4%] sm:right-[6%]',
     fromX: 36,
     fromY: -22,
   },
   {
     icon: Clock,
-    label: 'Duration',
-    detail: 'Unattended for 5 days',
     posClass: 'bottom-[12%] left-[4%] sm:left-[7%]',
     fromX: -36,
     fromY: 22,
   },
   {
     icon: AlertCircle,
-    label: 'Possible safety concern',
-    detail: 'Hazard near school route',
     posClass: 'bottom-[10%] right-[4%] sm:right-[7%]',
     fromX: 36,
     fromY: 22,
@@ -51,6 +44,12 @@ export function DiscoverSection() {
   const ringRef = useRef<HTMLDivElement | null>(null);
   const apertureVeilRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
+  const { dict } = useI18n();
+  const d = dict.story.discover;
+  const callouts = CALLOUT_META.map((m, i) => ({
+    ...m,
+    ...d.callouts[i],
+  }));
 
   useGSAP(
     () => {
@@ -127,7 +126,7 @@ export function DiscoverSection() {
 
         const calloutEls = gsap.utils.toArray<HTMLElement>('.discover-callout');
         calloutEls.forEach((el, idx) => {
-          const cfg = CALLOUTS[idx];
+          const cfg = CALLOUT_META[idx];
           pinTl.fromTo(
             el,
             { x: cfg.fromX * 0.65, y: cfg.fromY * 0.65, scale: 0.9, opacity: 0.88 },
@@ -211,29 +210,28 @@ export function DiscoverSection() {
       id="discover"
       ref={sectionRef}
       className="scroll-mt-24 border-t border-[var(--line)] bg-[var(--white)] lg:min-h-[190vh]"
-      aria-label="Section 02: Notice the problem"
+      aria-label={d.sectionAria}
     >
       <div className="mx-auto flex max-w-[1280px] flex-col justify-center overflow-x-clip px-5 py-16 sm:px-8 lg:sticky lg:top-0 lg:min-h-[100svh] lg:px-12 lg:py-22">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Editorial Narrative */}
           <div ref={copyColRef} className="will-change-transform lg:col-span-5">
             <span className="font-mono-tabular text-xs font-semibold tracking-wider text-[var(--teal-dark)]">
-              02 · NOTICE THE PROBLEM
+              {d.eyebrow}
             </span>
 
             <h2 className="font-display mt-3 text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-[var(--ink)] [text-wrap:balance]">
-              Some problems become part of everyday life.{' '}
-              <span className="text-[var(--muted)]">They shouldn&apos;t.</span>
+              {d.titleMain}{' '}
+              <span className="text-[var(--muted)]">{d.titleMuted}</span>
             </h2>
 
             <p className="mt-4 text-[15px] leading-relaxed text-[var(--ink2)] sm:text-base">
-              A damaged road. A leaking pipe. Garbage left unattended. Reporting
-              these problems shouldn&apos;t be difficult.
+              {d.body}
             </p>
 
             {/* Quick Callout Summary */}
             <div className="mt-6 grid grid-cols-2 gap-2.5">
-              {CALLOUTS.map((item) => {
+              {callouts.map((item) => {
                 const Icon = item.icon;
                 return (
                   <div
@@ -262,7 +260,7 @@ export function DiscoverSection() {
               <img
                 ref={photoRef}
                 src={ASSETS.potholeCloseup}
-                alt="Close-up of the cracked asphalt pothole in Sector 14"
+                alt={d.photoAlt}
                 referrerPolicy="no-referrer"
                 style={{ transformOrigin: '52% 54%' }}
                 className="h-full w-full object-cover will-change-transform"
@@ -289,7 +287,7 @@ export function DiscoverSection() {
               />
 
               {/* Floating Annotation Callouts on >=sm */}
-              {CALLOUTS.map((c) => {
+              {callouts.map((c) => {
                 const Icon = c.icon;
                 return (
                   <div

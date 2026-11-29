@@ -5,7 +5,6 @@ import { Shield } from 'lucide-react';
 import { useRef } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useI18n } from '../../i18n';
-import { TRUST_PRINCIPLES } from '../../lib/assets';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -65,7 +64,7 @@ export function TrustSection() {
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-8 border-t border-[var(--line)] pt-10 md:grid-cols-2 lg:grid-cols-3">
-          {TRUST_PRINCIPLES.map((item, idx) => (
+          {dict.sections.trustPrinciples.map((item, idx) => (
             <div
               key={item.title}
               className="trust-card flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--white)] p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--mint)]"

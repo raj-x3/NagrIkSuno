@@ -1,13 +1,7 @@
 import { Check, Image as Picture, Mic, SquarePen } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { ASSETS } from '../../lib/assets';
-
-const BASE_FIELDS = {
-  Category: 'Road damage / Pothole',
-  Location: 'Sector 14, near the community park',
-  Duration: '5 days',
-  Description: 'Large pothole outside the residential building.',
-};
 
 export function Wave() {
   return (
@@ -33,7 +27,9 @@ export function HeroReportStage({
   phase: number;
   progress: number;
 }) {
-  const [fields, setFields] = useState(BASE_FIELDS);
+  const { dict } = useI18n();
+  const s = dict.hero.stage;
+  const [editedFields, setEditedFields] = useState<typeof s.baseFields | null>(null);
   const [edit, setEdit] = useState(false);
   const [saved, setSaved] = useState('');
   const [local, setLocal] = useState(true);
@@ -43,9 +39,10 @@ export function HeroReportStage({
     if (saved) resultRef.current?.focus();
   }, [saved]);
 
+  const fields = editedFields ?? s.baseFields;
   const detail =
-    phase >= 4 && fields.Description === BASE_FIELDS.Description
-      ? `${fields.Description} A school is nearby.`
+    phase >= 4 && fields.Description === s.baseFields.Description
+      ? `${fields.Description} ${s.schoolNearbySuffix}`
       : fields.Description;
   const record = { ...fields, Description: detail };
 
@@ -60,26 +57,23 @@ export function HeroReportStage({
     setSaved(id);
   };
 
-  const lines =
-    phase <= 3
-      ? 'There is a large pothole outside my building in Sector 14. It has been there for five days.'
-      : 'There is also a school nearby.';
+  const lines = phase <= 3 ? s.transcript1 : s.transcript2;
 
   return (
     <div className="hero-appear mx-auto grid w-full max-w-[1250px] grid-cols-1 items-center gap-[18px] min-[900px]:grid-cols-[1fr_1.25fr] min-[900px]:gap-[8%]">
       <div>
         <span className="font-mono-tabular flex items-center gap-2.5 text-[12px] font-semibold tracking-[0.095em] text-[#256B83]">
-          <Mic className="h-[14px] w-[14px]" /> VOICE ASSISTANT
+          <Mic className="h-[14px] w-[14px]" /> {s.voiceAssistantLabel}
         </span>
         <h2
           key={phase <= 3 ? 'h-speak' : phase === 4 ? 'h-organise' : 'h-review'}
           className="hero-appear font-display my-5 text-[clamp(2.125rem,4vw,4.5rem)] leading-[1.03] font-normal tracking-[-0.05em] text-[#172B3A]"
         >
           {phase <= 3
-            ? 'Can you tell me what happened?'
+            ? s.headingSpeak
             : phase === 4
-              ? 'A report takes shape.'
-              : 'Review your complaint.'}
+              ? s.headingOrganise
+              : s.headingReview}
         </h2>
         <Wave />
         <p className="text-[17px] leading-[1.45] text-[#172B3A] min-[900px]:text-[21px]">
@@ -97,16 +91,16 @@ export function HeroReportStage({
           className="hero-appear mt-4 text-[14px] text-[#526579]"
         >
           {phase === 4
-            ? 'Thank you. I’ve added that important location detail.'
+            ? s.replyOrganise
             : phase >= 5
-              ? 'Your complaint is ready. Would you like to review it?'
-              : 'Illustrative citizen transcript'}
+              ? s.replyReview
+              : s.replySpeak}
         </p>
       </div>
 
       <article
         className="hero-develop rounded-[12px] border border-[#DCE5EC] bg-white p-[clamp(16px,2.4vw,38px)] shadow-[0_7px_35px_rgba(39,75,56,0.043)]"
-        aria-label="Complaint document"
+        aria-label={s.documentAria}
       >
         {saved ? (
           <div className="hero-appear">
@@ -116,39 +110,38 @@ export function HeroReportStage({
               tabIndex={-1}
               className="font-display my-[15px] text-[26px] leading-[1.15] font-medium tracking-[-0.035em] text-[#172B3A]"
             >
-              Your complaint has been saved!
+              {s.savedTitle}
             </h3>
             <p className="my-3.5 text-[#526579]">
               {record.Category} · {record.Location}
             </p>
             <b className="font-mono text-[#172B3A]">{saved}</b>
             <p className="my-3.5 text-[14px] text-[#526579]">
-              {local ? 'Saved on this device.' : 'Saved for this session.'} This demo
-              reference is issued by NagrikSuno. Government filing requires a
-              separate submission.
+              {local ? s.savedOnDevice : s.savedForSession} {s.demoRefDisclaimer}
             </p>
             <button
               type="button"
               onClick={() => setSaved('')}
               className="btn-press inline-flex items-center justify-center rounded-full border border-[#C8D4DE] bg-white px-[23px] py-[14px] text-[15px] font-semibold text-[#172B3A] transition-colors hover:border-[#256B83]"
             >
-              Back to review
+              {s.backToReview}
             </button>
           </div>
         ) : (
           <>
             <div className="flex items-center justify-between text-[#526d60]">
               <span className="font-mono-tabular text-[12px] font-semibold tracking-[0.095em] text-[#256B83]">
-                CIVIC REPORT
+                {s.civicReportLabel}
               </span>
               <span className="font-mono-tabular rounded-[10px] bg-[#EAF2F6] px-2 py-1 text-[12px] font-medium text-[#526d60]">
-                {edit ? 'Editing' : phase < 5 ? 'Draft' : 'Ready for review'}
+                {edit ? s.statusEditing : phase < 5 ? s.statusDraft : s.statusReady}
               </span>
             </div>
             <h3 className="font-display my-[15px] text-[26px] leading-[1.15] font-medium tracking-[-0.035em] text-[#172B3A]">
-              Neighbourhood complaint
+              {s.neighbourhoodComplaint}
             </h3>
-            {Object.entries(record).map(([k, v], i) => {
+            {(Object.keys(record) as Array<keyof typeof record>).map((k, i) => {
+              const v = record[k];
               const waiting = phase === 3 && progress < (i + 1) * 0.19;
               return (
                 <div
@@ -161,14 +154,14 @@ export function HeroReportStage({
                     htmlFor={`hero-field-${k}`}
                     className="text-[13px] text-[#65766d]"
                   >
-                    {k}
+                    {s.fieldLabels[k]}
                   </label>
                   {edit ? (
                     <input
                       id={`hero-field-${k}`}
                       value={v}
                       onChange={(e) =>
-                        setFields({ ...record, [k]: e.target.value })
+                        setEditedFields({ ...record, [k]: e.target.value })
                       }
                       className="w-full rounded-[4px] border border-[#C8D4DE] bg-[#F5F7FA] px-2.5 py-1.5 text-[15px] text-[#172B3A]"
                     />
@@ -181,10 +174,10 @@ export function HeroReportStage({
             <div className="my-2 flex items-center gap-2.5 text-[13px] text-[#172B3A]">
               <img
                 src={ASSETS.heroStreet}
-                alt="Pothole evidence"
+                alt={s.photoAlt}
                 className="h-[38px] w-[54px] rounded-[3px] object-cover object-bottom"
               />
-              <Picture className="h-[15px] w-[15px]" /> Photo attached
+              <Picture className="h-[15px] w-[15px]" /> {s.photoAttached}
             </div>
             {phase >= 5 && (
               <div className="hero-appear mt-[15px] flex flex-wrap items-center gap-4">
@@ -195,7 +188,7 @@ export function HeroReportStage({
                     onClick={() => setEdit(false)}
                     className="btn-press inline-flex items-center justify-center rounded-full bg-[#256B83] px-[23px] py-[14px] text-[15px] font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1D586D] disabled:opacity-45"
                   >
-                    Save changes
+                    {s.saveChanges}
                   </button>
                 ) : (
                   <>
@@ -205,7 +198,7 @@ export function HeroReportStage({
                       className="btn-press inline-flex items-center gap-[9px] rounded-full bg-[#256B83] px-[23px] py-[14px] text-[15px] font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1D586D]"
                     >
                       <Check className="h-4 w-4" />
-                      Confirm details
+                      {s.confirmDetails}
                     </button>
                     <button
                       type="button"
@@ -213,7 +206,7 @@ export function HeroReportStage({
                       className="btn-press inline-flex items-center gap-[9px] bg-transparent text-[14px] font-medium text-[#172B3A] transition-colors hover:text-[#1D586D]"
                     >
                       <SquarePen className="h-[15px] w-[15px] text-[#256B83]" />
-                      Edit information
+                      {s.editInformation}
                     </button>
                   </>
                 )}

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useI18n } from '../../i18n';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -87,6 +88,8 @@ export function EveryReportDeckSection({
   onJumpToSection,
 }: EveryReportDeckSectionProps) {
   const reducedMotion = useReducedMotion();
+  const { dict } = useI18n();
+  const d = dict.hero.deck;
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const stickyRef = useRef<HTMLDivElement | null>(null);
@@ -314,7 +317,7 @@ export function EveryReportDeckSection({
     <section
       id="every-report"
       ref={sectionRef}
-      aria-label="Every Report Starts a Change — 3D Report Fan"
+      aria-label={d.sectionAria}
       className={`relative scroll-mt-16 border-t border-[var(--line)] bg-[var(--paper)] ${
         isDesktopPinned ? 'h-[440vh]' : 'py-14 sm:py-20'
       }`}
@@ -343,11 +346,11 @@ export function EveryReportDeckSection({
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-[var(--teal-dark)]">
                 <Route className="h-3.5 w-3.5" />
-                <span>FROM CITIZEN VOICE TO ACTION</span>
+                <span>{d.eyebrow}</span>
               </div>
               <h2 className="font-display mt-1 text-[clamp(1.65rem,3vw,2.75rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[var(--ink)]">
-                Every Report{' '}
-                <span className="text-[var(--muted)]">Starts a Change.</span>
+                {d.headingMain}{' '}
+                <span className="text-[var(--muted)]">{d.headingMuted}</span>
               </h2>
             </div>
 
@@ -356,7 +359,7 @@ export function EveryReportDeckSection({
               <span className="font-mono-tabular text-xs font-semibold text-[var(--ink)]">
                 {formattedNumber}/{totalFormatted}
               </span>
-              <div className="flex items-center gap-1.5" role="tablist" aria-label="Report steps">
+              <div className="flex items-center gap-1.5" role="tablist" aria-label={d.reportStepsAria}>
                 {cards.map((card, i) => {
                   const isCurrent = i === activeIndex;
                   const isPast = i < activeIndex;
@@ -366,7 +369,7 @@ export function EveryReportDeckSection({
                       type="button"
                       role="tab"
                       aria-selected={isCurrent}
-                      aria-label={`Jump to report ${i + 1}: ${card.title}`}
+                      aria-label={`${d.jumpToReportPrefix} ${i + 1}: ${card.title}`}
                       onClick={() => scrollToCardIndex(i)}
                       className={`h-2 rounded-full transition-all duration-300 ${
                         isCurrent
@@ -476,20 +479,20 @@ export function EveryReportDeckSection({
                     type="button"
                     onClick={() => scrollToCardIndex(activeIndex - 1)}
                     disabled={activeIndex === 0}
-                    aria-label="Previous report card"
+                    aria-label={d.previousAria}
                     className="btn-press inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--line)] bg-white px-4 text-xs font-semibold text-[var(--ink)] shadow-2xs disabled:opacity-40"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
-                    <span>Previous</span>
+                    <span>{d.previous}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToCardIndex(activeIndex + 1)}
                     disabled={activeIndex === cards.length - 1}
-                    aria-label="Next report card"
+                    aria-label={d.nextAria}
                     className="btn-press inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--ink)] px-4 text-xs font-semibold text-white shadow-2xs disabled:opacity-40"
                   >
-                    <span>Next</span>
+                    <span>{d.next}</span>
                     <ArrowRight className="h-3.5 w-3.5 text-[var(--mint)]" />
                   </button>
                 </div>
@@ -520,7 +523,7 @@ export function EveryReportDeckSection({
                 <div key={activeCard.id} className="mt-5 transition-opacity duration-300">
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)]">
                     <CheckCircle2 className="h-3.5 w-3.5 text-[var(--teal)]" />
-                    <span>Stage {formattedNumber} · {activeCard.stepLabel}</span>
+                    <span>{d.stagePrefix} {formattedNumber} · {activeCard.stepLabel}</span>
                   </span>
 
                   <h3 className="font-display mt-1.5 text-[clamp(1.4rem,2.2vw,1.95rem)] leading-[1.14] font-semibold tracking-[-0.025em] text-[var(--ink)]">
@@ -536,7 +539,7 @@ export function EveryReportDeckSection({
                     <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
                       <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.1em] text-[var(--muted)] uppercase">
                         <MapPin className="h-3 w-3 text-[var(--teal-dark)]" />
-                        Location
+                        {d.locationLabel}
                       </span>
                       <span className="mt-1 block text-xs font-semibold text-[var(--ink)] sm:text-[13px]">
                         {activeCard.location}
@@ -546,7 +549,7 @@ export function EveryReportDeckSection({
                     <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
                       <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.1em] text-[var(--muted)] uppercase">
                         <Calendar className="h-3 w-3 text-[var(--teal-dark)]" />
-                        Reporting Detail
+                        {d.reportingDetailLabel}
                       </span>
                       <span className="mt-1 block text-xs font-semibold text-[var(--ink)] sm:text-[13px]">
                         {activeCard.submittedDate}
@@ -558,7 +561,7 @@ export function EveryReportDeckSection({
                   <div className="mt-3 rounded-xl border border-[var(--mint)] bg-[var(--mint-soft)]/50 p-3.5">
                     <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.1em] text-[var(--teal-dark)] uppercase">
                       <Mic className="h-3 w-3" />
-                      Citizen Context
+                      {d.citizenContextLabel}
                     </span>
                     <p className="mt-1 text-xs leading-relaxed font-medium text-[var(--ink)] sm:text-[13px]">
                       {activeCard.voiceNote}
@@ -569,7 +572,7 @@ export function EveryReportDeckSection({
                 {/* Progress Line & Journey Footer */}
                 <div className="mt-6 border-t border-[var(--line)] pt-4">
                   <div className="flex items-center justify-between text-[11px] font-medium text-[var(--ink2)]">
-                    <span>Five-report journey</span>
+                    <span>{d.journeyProgressLabel}</span>
                     <span
                       ref={progressPctRef}
                       className="font-mono-tabular font-semibold text-[var(--teal-dark)]"
@@ -594,7 +597,7 @@ export function EveryReportDeckSection({
                       onClick={() => onJumpToSection(activeCard.targetSection)}
                       className="btn-press inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--teal-dark)] hover:text-[var(--ink)]"
                     >
-                      <span>Inspect this step below</span>
+                      <span>{d.inspectStepBtn}</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </button>
 
@@ -604,12 +607,12 @@ export function EveryReportDeckSection({
                         onClick={() => onJumpToSection('discover')}
                         className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#23272B]"
                       >
-                        <span>Continue story</span>
+                        <span>{d.continueStoryBtn}</span>
                         <ArrowDown className="h-3.5 w-3.5 text-[var(--mint)]" />
                       </button>
                     ) : (
                       <span className="text-[11px] text-[var(--muted)]">
-                        {isDesktopPinned ? 'Scroll to advance fan' : 'Tap cards or buttons'}
+                        {isDesktopPinned ? d.scrollHint : d.tapHint}
                       </span>
                     )}
                   </div>

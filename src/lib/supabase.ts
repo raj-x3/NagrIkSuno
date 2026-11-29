@@ -1,7 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.trim() || '';
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
+const VITE_ENV = (import.meta as { env?: Record<string, string | undefined> }).env;
+const SUPABASE_URL = VITE_ENV?.VITE_SUPABASE_URL?.trim() || '';
+const SUPABASE_ANON_KEY = VITE_ENV?.VITE_SUPABASE_ANON_KEY?.trim() || '';
 
 export const isSupabaseClientConfigured = Boolean(
   SUPABASE_URL && SUPABASE_ANON_KEY,
@@ -15,6 +16,14 @@ export interface CitizenSession {
   accessToken: string;
   userId: string;
 }
+
+const ALLOWED_IMAGE_MIME_TO_EXT: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+export const MAX_EVIDENCE_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export async function ensureAnonymousSession(): Promise<CitizenSession | null> {
   if (!supabase) return null;
@@ -38,19 +47,42 @@ export async function ensureAnonymousSession(): Promise<CitizenSession | null> {
   };
 }
 
+export function validateEvidenceFile(file: File): string {
+  const safeExt = ALLOWED_IMAGE_MIME_TO_EXT[file.type];
+  if (!safeExt) {
+    throw new Error('Unsupported image format. Please upload a JPEG, PNG, or WebP photo.');
+  }
+
+  if (file.size <= 0 || file.size > MAX_EVIDENCE_FILE_BYTES) {
+    throw new Error('Photo size must be under 5 MB.');
+  }
+
+  return safeExt;
+}
+
 export async function uploadEvidencePhoto(
   file: File,
   userId: string,
 ): Promise<string | null> {
+  const safeExt = validateEvidenceFile(file);
+
   if (!supabase) return null;
-  const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
-  const safeExt = ['jpg', 'jpeg', 'png', 'webp'].includes(ext) ? ext : 'jpg';
-  const objectPath = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
+
+  const cleanUserId = userId.trim();
+  if (!/^[0-9a-f-]{36}$/i.test(cleanUserId)) {
+    throw new Error('Invalid citizen session for upload.');
+  }
+
+  const uniqueId =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const objectPath = `${cleanUserId}/${uniqueId}.${safeExt}`;
 
   const { error } = await supabase.storage
     .from('complaint-evidence')
     .upload(objectPath, file, {
-      contentType: file.type || 'image/jpeg',
+      contentType: file.type,
       upsert: false,
     });
 

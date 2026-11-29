@@ -1,20 +1,11 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { useRef } from 'react';
+import { useI18n } from '../../i18n';
 
 interface HeroVoiceMorphProps {
   reducedMotion: boolean;
 }
-
-const HERO_WORDS: Array<{ text: string; muted?: boolean }> = [
-  { text: 'See' },
-  { text: 'a' },
-  { text: 'problem?' },
-  { text: 'Make' },
-  { text: 'your' },
-  { text: 'voice', muted: true },
-  { text: 'count.', muted: true },
-];
 
 const PIXEL_GRIDS: string[][] = [
   [
@@ -134,6 +125,7 @@ function PixelCivicIcon({ grid }: { grid: string[] }) {
 export function HeroVoiceMorph({ reducedMotion }: HeroVoiceMorphProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const iconStripRef = useRef<HTMLDivElement | null>(null);
+  const { dict } = useI18n();
 
   useGSAP(
     () => {
@@ -226,10 +218,10 @@ export function HeroVoiceMorph({ reducedMotion }: HeroVoiceMorphProps) {
       )}
 
       <h1
-        aria-label="See a problem? Make your voice count."
+        aria-label={dict.hero.morphAriaLabel}
         className="font-display text-[clamp(2.4rem,5.5vw,4.65rem)] leading-[1.02] font-semibold tracking-[-0.038em] [text-wrap:balance]"
       >
-        {HERO_WORDS.map((word, idx) => (
+        {dict.hero.morphWords.map((word, idx) => (
           <span
             key={idx}
             className={`hero-morph-word mr-[0.22em] inline-block will-change-transform ${

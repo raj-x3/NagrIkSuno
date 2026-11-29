@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, CheckCircle2, FileText } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useI18n } from '../../i18n';
 import {
   ASSETS,
   ComplaintFormState,
@@ -18,15 +19,15 @@ interface OrganiseSectionProps {
   voiceLang: VoiceLang;
 }
 
-const WHEEL_CARDS = [
-  { img: ASSETS.potholeCloseup, pos: '50% 50%', label: 'Road damage' },
-  { img: ASSETS.heroStreet, pos: '50% 72%', label: 'Sector 14' },
-  { img: ASSETS.urbanIndia, pos: '30% 50%', label: 'Drainage' },
-  { img: ASSETS.ruralIndia, pos: '60% 55%', label: 'Water supply' },
-  { img: ASSETS.potholeCloseup, pos: '35% 40%', label: 'School zone' },
-  { img: ASSETS.urbanIndia, pos: '75% 40%', label: 'Streetlight' },
-  { img: ASSETS.ruralIndia, pos: '35% 50%', label: 'Sanitation' },
-  { img: ASSETS.heroStreet, pos: '35% 60%', label: 'Park corner' },
+const WHEEL_CARD_META = [
+  { img: ASSETS.potholeCloseup, pos: '50% 50%' },
+  { img: ASSETS.heroStreet, pos: '50% 72%' },
+  { img: ASSETS.urbanIndia, pos: '30% 50%' },
+  { img: ASSETS.ruralIndia, pos: '60% 55%' },
+  { img: ASSETS.potholeCloseup, pos: '35% 40%' },
+  { img: ASSETS.urbanIndia, pos: '75% 40%' },
+  { img: ASSETS.ruralIndia, pos: '35% 50%' },
+  { img: ASSETS.heroStreet, pos: '35% 60%' },
 ];
 
 export function OrganiseSection({ complaint, voiceLang }: OrganiseSectionProps) {
@@ -35,16 +36,22 @@ export function OrganiseSection({ complaint, voiceLang }: OrganiseSectionProps) 
   const wheelCardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const reducedMotion = useReducedMotion();
   const [revealedStep, setRevealedStep] = useState(7);
+  const { dict } = useI18n();
+  const o = dict.story.organise;
+  const wheelCards = WHEEL_CARD_META.map((m, i) => ({
+    ...m,
+    label: o.wheelLabels[i],
+  }));
 
   const turns = MULTILINGUAL_CONVERSATIONS[voiceLang].turns;
 
   const fields = [
-    { key: 'category', label: 'Complaint category', value: complaint.category },
-    { key: 'location', label: 'Location', value: complaint.location },
-    { key: 'duration', label: 'Duration', value: complaint.duration },
-    { key: 'landmark', label: 'Nearest landmark', value: complaint.landmark },
-    { key: 'description', label: 'Description', value: complaint.description },
-    { key: 'authority', label: 'Suggested authority', value: complaint.authority },
+    { key: 'category', label: o.fieldLabels.category, value: complaint.category },
+    { key: 'location', label: o.fieldLabels.location, value: complaint.location },
+    { key: 'duration', label: o.fieldLabels.duration, value: complaint.duration },
+    { key: 'landmark', label: o.fieldLabels.landmark, value: complaint.landmark },
+    { key: 'description', label: o.fieldLabels.description, value: complaint.description },
+    { key: 'authority', label: o.fieldLabels.authority, value: complaint.authority },
   ];
 
   useGSAP(
@@ -149,23 +156,22 @@ export function OrganiseSection({ complaint, voiceLang }: OrganiseSectionProps) 
       id="organise"
       ref={sectionRef}
       className="scroll-mt-24 border-t border-[var(--line)] bg-[var(--paper)] lg:min-h-[200vh]"
-      aria-label="Section 05: We organise the details"
+      aria-label={o.sectionAria}
     >
       <div className="mx-auto flex max-w-[1280px] flex-col justify-center overflow-x-clip px-5 py-14 sm:px-8 lg:sticky lg:top-0 lg:min-h-[100svh] lg:px-12 lg:pt-[76px] lg:pb-3">
         <div className="flex flex-col justify-between gap-2 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <span className="font-mono-tabular text-[11px] font-semibold tracking-wider text-[var(--teal-dark)]">
-              05 · WE ORGANISE THE DETAILS
+              {o.eyebrow}
             </span>
             <h2 className="font-display mt-1 text-[clamp(1.6rem,2.8vw,2.35rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-[var(--ink)] [text-wrap:balance]">
-              Your words become{' '}
-              <span className="text-[var(--muted)]">a clear complaint.</span>
+              {o.titleMain}{' '}
+              <span className="text-[var(--muted)]">{o.titleMuted}</span>
             </h2>
           </div>
 
           <p className="max-w-sm text-xs leading-relaxed text-[var(--ink2)]">
-            Key phrases from natural speech map automatically into structured
-            civic fields alongside your street photo.
+            {o.body}
           </p>
         </div>
 
@@ -179,10 +185,10 @@ export function OrganiseSection({ complaint, voiceLang }: OrganiseSectionProps) 
             <div>
               <div className="flex items-center justify-between border-b border-[var(--line)] pb-2">
                 <span className="text-xs font-semibold text-[var(--ink)]">
-                  Spoken transcript ({MULTILINGUAL_CONVERSATIONS[voiceLang].label})
+                  {o.transcriptHeading} ({dict.story.voice.langLabels[voiceLang]})
                 </span>
                 <span className="font-mono-tabular text-[11px] font-medium text-[var(--teal-dark)]">
-                  {revealedStep}/7 fields mapped
+                  {revealedStep}{o.fieldsMappedSuffix}
                 </span>
               </div>
 
@@ -195,7 +201,7 @@ export function OrganiseSection({ complaint, voiceLang }: OrganiseSectionProps) 
                       className="rounded-xl border border-[var(--mint)] bg-[var(--mint-soft)]/55 p-2.5"
                     >
                       <span className="block text-[9.5px] font-semibold tracking-wider text-[var(--teal-dark)]">
-                        CITIZEN STATEMENT {idx + 1}
+                        {o.citizenStatementPrefix} {idx + 1}
                       </span>
                       <p className="mt-0.5 text-xs leading-snug font-medium text-[var(--ink)]">
                         &ldquo;{turn.text}&rdquo;
@@ -227,7 +233,7 @@ export function OrganiseSection({ complaint, voiceLang }: OrganiseSectionProps) 
             >
               <img
                 src={ASSETS.potholeCloseup}
-                alt="Captured street pothole attached as complaint evidence"
+                alt={o.evidenceAlt}
                 referrerPolicy="no-referrer"
                 className="h-10 w-12 shrink-0 rounded-lg object-cover"
               />
@@ -236,7 +242,7 @@ export function OrganiseSection({ complaint, voiceLang }: OrganiseSectionProps) 
                   {complaint.evidenceLabel}
                 </span>
                 <span className="block text-[10.5px] text-[var(--ink2)]">
-                  Synced into complaint evidence slot
+                  {o.evidenceSynced}
                 </span>
               </div>
             </div>
@@ -259,11 +265,11 @@ export function OrganiseSection({ complaint, voiceLang }: OrganiseSectionProps) 
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-[var(--teal-dark)]" />
                 <span className="text-xs font-semibold text-[var(--ink)]">
-                  Structured complaint record
+                  {o.recordHeading}
                 </span>
               </div>
               <span className="rounded-md bg-[var(--paper)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ink2)]">
-                Auto-organised
+                {o.autoOrganised}
               </span>
             </div>
 
@@ -305,7 +311,7 @@ export function OrganiseSection({ complaint, voiceLang }: OrganiseSectionProps) 
           aria-hidden="true"
           className="relative mt-2.5 hidden h-[106px] w-full items-start justify-center overflow-hidden pt-1 lg:flex"
         >
-          {WHEEL_CARDS.map((card, i) => (
+          {wheelCards.map((card, i) => (
             <div
               key={card.label}
               ref={(el) => {

@@ -99,10 +99,9 @@ export function Footer() {
         </div>
 
         <div className="mt-6 flex flex-col justify-between gap-3 text-xs text-[var(--muted)] sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} NagrikSuno. Interactive product demonstration.</p>
+          <p>© {new Date().getFullYear()} {dict.landing.footerCopyright}</p>
           <p>
-            Demo reference numbers (e.g. NS-DEMO-0142) are illustrative only and
-            not official government registrations.
+            {dict.landing.footerDisclaimer}
           </p>
         </div>
       </div>

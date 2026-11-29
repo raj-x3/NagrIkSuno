@@ -4,11 +4,16 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Check, FileText, MapPin, Mic, ScanLine } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { ASSETS, HOW_IT_WORKS_STAGES } from '../../lib/assets';
+import { interpolate, useI18n } from '../../i18n';
+import { ASSETS } from '../../lib/assets';
 
 gsap.registerPlugin(ScrollTrigger);
 
 function StageExplainerGraphic({ activeIndex }: { activeIndex: number }) {
+  const { dict } = useI18n();
+  const hw = dict.sections.howItWorks;
+  const stages = hw.stages;
+
   return (
     <div className="relative flex h-[360px] w-full flex-col justify-between overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--bg)] p-5 shadow-[0_18px_44px_rgba(41,54,51,0.06)] sm:h-[420px] sm:p-7">
       {/* Stage Top Status Strip */}
@@ -18,11 +23,14 @@ function StageExplainerGraphic({ activeIndex }: { activeIndex: number }) {
             0{activeIndex + 1}
           </span>
           <span className="text-xs font-semibold text-[var(--ink)] sm:text-sm">
-            {HOW_IT_WORKS_STAGES[activeIndex].title}
+            {stages[activeIndex].title}
           </span>
         </div>
         <span className="text-[11px] font-medium text-[var(--muted)]">
-          Stage {activeIndex + 1} of 5
+          {interpolate(hw.stageOfTemplate, {
+            current: activeIndex + 1,
+            total: stages.length,
+          })}
         </span>
       </div>
 
@@ -48,10 +56,10 @@ function StageExplainerGraphic({ activeIndex }: { activeIndex: number }) {
 
           <div className="mt-6 w-full max-w-sm rounded-2xl border border-[var(--mint)] bg-[var(--mint-soft)]/55 px-4 py-3 text-center">
             <p className="text-xs font-semibold text-[var(--teal-dark)]">
-              Citizen speaking naturally
+              {hw.citizenSpeaking}
             </p>
             <p className="mt-1 text-sm font-medium text-[var(--ink)]">
-              &ldquo;Sector 14 mein park ke paas bada gaddha hai, paanch din se.&rdquo;
+              {hw.stage0Quote}
             </p>
           </div>
         </div>
@@ -69,7 +77,7 @@ function StageExplainerGraphic({ activeIndex }: { activeIndex: number }) {
           <div className="relative w-full max-w-[270px] overflow-hidden rounded-2xl border-2 border-[var(--teal)] bg-[var(--paper)] p-1.5 shadow-md">
             <img
               src={ASSETS.potholeCloseup}
-              alt="Camera locking focus on pothole"
+              alt={hw.photoAlt}
               referrerPolicy="no-referrer"
               className="aspect-[16/10] w-full rounded-xl object-cover"
             />
@@ -82,10 +90,10 @@ function StageExplainerGraphic({ activeIndex }: { activeIndex: number }) {
 
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="rounded-xl border border-[var(--mint)] bg-[var(--mint-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)]">
-              Category: Road damage / Pothole
+              {hw.catBadge}
             </span>
             <span className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-1.5 text-xs font-medium text-[var(--ink2)]">
-              Duration: 5 days
+              {hw.durBadge}
             </span>
           </div>
         </div>
@@ -112,13 +120,13 @@ function StageExplainerGraphic({ activeIndex }: { activeIndex: number }) {
                 <MapPin className="h-5 w-5" />
               </span>
               <span className="mt-1.5 rounded-lg border border-[var(--line)] bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink)] shadow-2xs">
-                Sector 14 · Community school
+                {hw.mapPinLabel}
               </span>
             </div>
           </div>
 
           <div className="w-full max-w-sm rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-2.5 text-center text-xs text-[var(--ink2)]">
-            One follow-up question confirms the nearest landmark automatically.
+            {hw.clarifyNote}
           </div>
         </div>
 
@@ -136,36 +144,36 @@ function StageExplainerGraphic({ activeIndex }: { activeIndex: number }) {
             <div className="flex items-center justify-between border-b border-[var(--line)] pb-2.5">
               <span className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
                 <FileText className="h-4 w-4 text-[var(--teal-dark)]" />
-                Draft Complaint Ready
+                {hw.draftReady}
               </span>
               <span className="text-[11px] font-medium text-[var(--teal-dark)]">
-                Editable
+                {hw.editable}
               </span>
             </div>
 
             <div className="mt-3 flex items-center gap-3">
               <img
                 src={ASSETS.potholeCloseup}
-                alt="Attached evidence preview"
+                alt={hw.evidenceAlt}
                 referrerPolicy="no-referrer"
                 className="h-12 w-16 rounded-lg object-cover"
               />
               <div className="min-w-0 flex-1 text-left">
                 <p className="truncate text-xs font-semibold text-[var(--ink)]">
-                  Road damage / Pothole
+                  {hw.draftTitle}
                 </p>
                 <p className="truncate text-[11px] text-[var(--ink2)]">
-                  Sector 14 · Near Community school
+                  {hw.draftSub}
                 </p>
               </div>
             </div>
 
             <div className="mt-3 flex items-center justify-end gap-2">
               <span className="rounded-full border border-[var(--line)] bg-white px-3 py-1 text-[11px] font-medium text-[var(--ink2)]">
-                Edit details
+                {hw.editDetails}
               </span>
               <span className="rounded-lg bg-[var(--ink)] px-3.5 py-1 text-[11px] font-semibold text-white">
-                Confirm
+                {hw.confirmBtn}
               </span>
             </div>
           </div>
@@ -183,20 +191,20 @@ function StageExplainerGraphic({ activeIndex }: { activeIndex: number }) {
             <Check className="h-7 w-7" strokeWidth={2.5} />
           </div>
           <p className="font-display mt-3.5 text-lg font-semibold text-[var(--ink)]">
-            Saved to your NagrikSuno history
+            {hw.savedHistory}
           </p>
           <span className="font-mono-tabular mt-2 rounded-lg border border-[var(--line)] bg-[var(--paper)] px-3 py-1 text-xs font-semibold text-[var(--ink)]">
             NS-DEMO-0142
           </span>
           <p className="mt-2 max-w-xs text-[11px] text-[var(--muted)]">
-            Illustrative demo reference — ready for citizen tracking.
+            {hw.demoRefNote}
           </p>
         </div>
       </div>
 
       {/* Stage Footer Caption */}
       <div className="relative z-10 flex items-center justify-between text-xs text-[var(--ink2)]">
-        <span>{HOW_IT_WORKS_STAGES[activeIndex].description}</span>
+        <span>{stages[activeIndex].description}</span>
       </div>
     </div>
   );
@@ -206,6 +214,9 @@ export function HowItWorks() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const reducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
+  const { dict } = useI18n();
+  const hw = dict.sections.howItWorks;
+  const stages = hw.stages;
 
   const jumpToStage = useCallback(
     (idx: number) => {
@@ -216,13 +227,13 @@ export function HowItWorks() {
       const rect = el.getBoundingClientRect();
       const top = window.scrollY + rect.top;
       const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-      const targetP = idx / Math.max(1, HOW_IT_WORKS_STAGES.length - 1);
+      const targetP = idx / Math.max(1, stages.length - 1);
       window.scrollTo({
         top: top + scrollable * targetP,
         behavior: 'smooth',
       });
     },
-    [reducedMotion],
+    [reducedMotion, stages.length],
   );
 
   useGSAP(
@@ -241,8 +252,8 @@ export function HowItWorks() {
           scrub: 0.6,
           onUpdate: (self) => {
             const idx = Math.min(
-              HOW_IT_WORKS_STAGES.length - 1,
-              Math.max(0, Math.round(self.progress * (HOW_IT_WORKS_STAGES.length - 1))),
+              stages.length - 1,
+              Math.max(0, Math.round(self.progress * (stages.length - 1))),
             );
             setActiveIndex(idx);
           },
@@ -253,7 +264,7 @@ export function HowItWorks() {
 
       return () => mm.revert();
     },
-    { scope: sectionRef, dependencies: [reducedMotion] },
+    { scope: sectionRef, dependencies: [reducedMotion, stages.length] },
   );
 
   return (
@@ -265,14 +276,13 @@ export function HowItWorks() {
       <div className="mx-auto max-w-[1240px] md:sticky md:top-0 md:flex md:min-h-[100svh] md:flex-col md:justify-start md:pt-24 md:pb-8 lg:justify-center">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold tracking-[0.14em] text-[var(--teal-dark)]">
-            HOW NAGRIKSUNO WORKS
+            {hw.eyebrow}
           </p>
           <h2 className="font-display mt-2.5 text-[clamp(1.85rem,3.4vw,2.9rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--ink)] [text-wrap:balance]">
-            From everyday problems to organised complaints.
+            {hw.heading}
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink2)] sm:text-base">
-            Scroll through the five stages—or select any step—to watch a raw
-            street observation transform into an organised report.
+            {hw.subheading}
           </p>
         </div>
 
@@ -280,7 +290,7 @@ export function HowItWorks() {
         <div className="mt-7 grid grid-cols-1 items-center gap-6 md:grid-cols-12 lg:gap-10">
           {/* Left: Interactive Cascading Card Deck */}
           <div className="flex flex-col gap-2.5 md:col-span-5">
-            {HOW_IT_WORKS_STAGES.map((stage, idx) => {
+            {stages.map((stage, idx) => {
               const isActive = idx === activeIndex;
               const offset = idx - activeIndex;
               const desktopShift = Math.min(18, Math.abs(offset) * 7);

@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Camera, Check, RotateCcw } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useI18n } from '../../i18n';
 import { ASSETS } from '../../lib/assets';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -19,6 +20,8 @@ export function CaptureSection() {
   const readyCardRef = useRef<HTMLDivElement | null>(null);
   const [capturedCount, setCapturedCount] = useState(1);
   const reducedMotion = useReducedMotion();
+  const { dict } = useI18n();
+  const c = dict.story.capture;
 
   const triggerShutter = useCallback(() => {
     setCapturedCount((c) => c + 1);
@@ -206,7 +209,7 @@ export function CaptureSection() {
       id="capture"
       ref={sectionRef}
       className="scroll-mt-24 border-t border-[var(--line)] bg-[var(--bg)] lg:min-h-[175vh]"
-      aria-label="Section 03: Capture the evidence"
+      aria-label={c.sectionAria}
     >
       <div className="mx-auto flex max-w-[1240px] flex-col justify-center overflow-x-clip px-5 py-16 sm:px-8 lg:sticky lg:top-0 lg:min-h-[100svh] lg:px-12 lg:py-22">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
@@ -224,11 +227,11 @@ export function CaptureSection() {
               >
                 <div className="mb-2 flex items-center justify-between px-3">
                   <span className="font-mono-tabular text-[10.5px] font-medium text-[var(--ink2)]">
-                    SIMULATED VIEWFINDER
+                    {c.viewfinderLabel}
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[var(--teal-dark)]">
                     <Camera className="h-3 w-3" />
-                    Evidence frame #{capturedCount}
+                    {c.evidenceFramePrefix}{capturedCount}
                   </span>
                 </div>
 
@@ -237,7 +240,7 @@ export function CaptureSection() {
                   <img
                     ref={photoInnerRef}
                     src={ASSETS.potholeCloseup}
-                    alt="Street pothole framed inside NagrikSuno simulated viewfinder"
+                    alt={c.photoAlt}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover will-change-transform"
                   />
@@ -265,10 +268,10 @@ export function CaptureSection() {
                   <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-2xl border border-white/60 bg-white/90 px-3.5 py-2 backdrop-blur-md">
                     <div className="min-w-0">
                       <span className="block text-[10px] font-semibold tracking-wider text-[var(--teal-dark)]">
-                        AUTO-FOCUS LOCKED
+                        {c.autofocusLocked}
                       </span>
                       <span className="block truncate text-xs font-semibold text-[var(--ink)]">
-                        Sector 14 · Road surface
+                        {c.roadSurfaceLabel}
                       </span>
                     </div>
 
@@ -276,7 +279,7 @@ export function CaptureSection() {
                       ref={shutterBtnRef}
                       type="button"
                       onClick={triggerShutter}
-                      aria-label="Replay photo capture"
+                      aria-label={c.replayCaptureAria}
                       className="btn-press flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[var(--ink)] bg-white p-0.5 shadow-sm hover:bg-[var(--paper)]"
                     >
                       <span className="h-full w-full rounded-full bg-[var(--ink)] transition-transform" />
@@ -293,17 +296,17 @@ export function CaptureSection() {
                 <div className="flex items-center gap-3">
                   <img
                     src={ASSETS.potholeCloseup}
-                    alt="Captured pothole thumbnail"
+                    alt={c.thumbAlt}
                     referrerPolicy="no-referrer"
                     className="h-11 w-14 shrink-0 rounded-xl object-cover"
                   />
                   <div>
                     <span className="flex items-center gap-1 text-xs font-semibold text-[var(--ink)]">
                       <Check className="h-3.5 w-3.5 text-[var(--teal-dark)]" />
-                      Evidence ready
+                      {c.evidenceReady}
                     </span>
                     <span className="block text-[11px] text-[var(--ink2)]">
-                      Attached to draft #{capturedCount}
+                      {c.attachedDraftPrefix}{capturedCount}
                     </span>
                   </div>
                 </div>
@@ -314,18 +317,16 @@ export function CaptureSection() {
           {/* Right: Narrative & Interactive Replay */}
           <div ref={copyColRef} className="order-1 will-change-transform lg:order-2 lg:col-span-5">
             <span className="font-mono-tabular text-xs font-semibold tracking-wider text-[var(--teal-dark)]">
-              03 · CAPTURE THE EVIDENCE
+              {c.eyebrow}
             </span>
 
             <h2 className="font-display mt-3 text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-[var(--ink)] [text-wrap:balance]">
-              Show us{' '}
-              <span className="text-[var(--muted)]">what you&apos;re seeing.</span>
+              {c.titleMain}{' '}
+              <span className="text-[var(--muted)]">{c.titleMuted}</span>
             </h2>
 
             <p className="mt-4 text-[15px] leading-relaxed text-[var(--ink2)] sm:text-base">
-              Snap a quick photo right from the lane. NagrikSuno keeps the image
-              attached as visual context so you don&apos;t have to explain every
-              crack or measurement by hand.
+              {c.body}
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -335,7 +336,7 @@ export function CaptureSection() {
                 className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--ink)] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#23272B]"
               >
                 <RotateCcw className="h-4 w-4 text-[var(--mint)]" />
-                <span>Replay capture</span>
+                <span>{c.replayBtn}</span>
               </button>
 
               <button
@@ -347,13 +348,12 @@ export function CaptureSection() {
                 }
                 className="btn-press inline-flex min-h-[44px] items-center rounded-xl border border-[var(--line)] bg-white px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--ink)]/30"
               >
-                Next: Describe by voice
+                {c.nextBtn}
               </button>
             </div>
 
             <p className="mt-4 text-[11.5px] text-[var(--muted)]">
-              Simulated camera preview for demonstration — no real camera
-              permission is requested on this page.
+              {c.simNote}
             </p>
           </div>
         </div>

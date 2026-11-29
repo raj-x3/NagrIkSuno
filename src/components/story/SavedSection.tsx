@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUp, Check, Sparkles } from 'lucide-react';
 import { useRef } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useI18n } from '../../i18n';
 import { ASSETS, ComplaintFormState } from '../../lib/assets';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -24,6 +25,8 @@ export function SavedSection({
   const photoRef = useRef<HTMLImageElement | null>(null);
   const sealRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
+  const { dict } = useI18n();
+  const sv = dict.story.saved;
 
   useGSAP(
     () => {
@@ -78,21 +81,20 @@ export function SavedSection({
       id="saved"
       ref={sectionRef}
       className="scroll-mt-24 border-t border-[var(--line)] bg-[var(--paper)] px-5 py-20 sm:px-8 lg:px-12 lg:py-28"
-      aria-label="Section 07: Your complaint is saved"
+      aria-label={sv.sectionAria}
     >
       <div className="mx-auto max-w-[780px] text-center">
         <span className="font-mono-tabular text-xs font-semibold tracking-wider text-[var(--teal-dark)]">
-          07 · SAVED RECORD
+          {sv.eyebrow}
         </span>
 
         <h2 className="font-display mt-3 text-[clamp(2rem,3.8vw,3.3rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-[var(--ink)] [text-wrap:balance]">
-          Your voice{' '}
-          <span className="text-[var(--muted)]">has been recorded.</span>
+          {sv.titleMain}{' '}
+          <span className="text-[var(--muted)]">{sv.titleMuted}</span>
         </h2>
 
         <p className="mx-auto mt-3.5 max-w-lg text-[15px] leading-relaxed text-[var(--ink2)] sm:text-base">
-          Your report is organised and kept in your NagrikSuno complaint history
-          with photo evidence and clear neighbourhood context.
+          {sv.body}
         </p>
 
         {/* Compact Saved-Report Receipt Card */}
@@ -110,7 +112,7 @@ export function SavedSection({
               </div>
               <div>
                 <span className="block text-xs font-semibold text-[var(--teal-dark)]">
-                  {confirmed ? 'Confirmed by citizen · Saved' : 'Saved'}
+                  {confirmed ? sv.confirmedSaved : sv.savedBadge}
                 </span>
                 <span className="font-display block text-lg font-semibold text-[var(--ink)]">
                   {complaint.category}
@@ -120,7 +122,7 @@ export function SavedSection({
 
             <div className="text-left sm:text-right">
               <span className="block text-[10.5px] font-semibold tracking-wider text-[var(--muted)]">
-                PROTOTYPE REFERENCE
+                {sv.refLabel}
               </span>
               <span className="font-mono-tabular mt-0.5 inline-block rounded-lg border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1 text-xs font-semibold text-[var(--ink)]">
                 NS-DEMO-0142
@@ -133,7 +135,7 @@ export function SavedSection({
               <img
                 ref={photoRef}
                 src={ASSETS.potholeCloseup}
-                alt="Saved complaint street evidence"
+                alt={sv.photoAlt}
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover will-change-transform"
               />
@@ -148,15 +150,15 @@ export function SavedSection({
               </p>
               <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1 text-xs text-[var(--ink2)]">
                 <span>
-                  <strong className="font-semibold text-[var(--ink)]">Location:</strong>{' '}
+                  <strong className="font-semibold text-[var(--ink)]">{sv.locLabel}</strong>{' '}
                   {complaint.location}
                 </span>
                 <span>
-                  <strong className="font-semibold text-[var(--ink)]">Landmark:</strong>{' '}
+                  <strong className="font-semibold text-[var(--ink)]">{sv.landmarkLabel}</strong>{' '}
                   {complaint.landmark}
                 </span>
                 <span>
-                  <strong className="font-semibold text-[var(--ink)]">Duration:</strong>{' '}
+                  <strong className="font-semibold text-[var(--ink)]">{sv.durationLabel}</strong>{' '}
                   {complaint.duration}
                 </span>
               </div>
@@ -164,8 +166,7 @@ export function SavedSection({
           </div>
 
           <p className="mt-5 border-t border-[var(--line)] pt-4 text-[11.5px] leading-relaxed text-[var(--muted)]">
-            Illustrative NagrikSuno prototype receipt (NS-DEMO-0142) for user
-            tracking — not an official government registration number.
+            {sv.disclaimer}
           </p>
         </div>
 
@@ -177,7 +178,7 @@ export function SavedSection({
             className="btn-press inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[var(--ink)] px-6 text-sm font-semibold text-white shadow-sm hover:bg-[#23272B]"
           >
             <Sparkles className="h-4 w-4 text-[var(--mint)]" />
-            <span>Try interactive demo</span>
+            <span>{sv.tryDemoBtn}</span>
           </button>
 
           <button
@@ -186,7 +187,7 @@ export function SavedSection({
             className="btn-press inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[var(--line)] bg-white px-5 text-sm font-semibold text-[var(--ink)] hover:border-[var(--ink)]/30"
           >
             <ArrowUp className="h-4 w-4 text-[var(--teal-dark)]" />
-            <span>Back to NagrikSuno</span>
+            <span>{sv.backToHomeBtn}</span>
           </button>
         </div>
       </div>

@@ -25,15 +25,6 @@ import {
 } from './EveryReportDeckSection';
 import { HeroReportStage } from './HeroReportStage';
 
-const HERO_CHAPTERS = [
-  'Discover',
-  'Capture',
-  'Photograph',
-  'Speak',
-  'Organise',
-  'Review',
-] as const;
-
 gsap.registerPlugin(ScrollTrigger);
 
 interface HeroAndChangeShowcaseProps {
@@ -46,98 +37,57 @@ interface HeroCardConfig extends ReportJourneyCard {
   floatY: number;
 }
 
-const REPORT_CARDS: HeroCardConfig[] = [
+const REPORT_CARD_META: Array<{
+  img: string;
+  objPos: string;
+  targetSection: string;
+  arcSwayX: number;
+  floatDelay: number;
+  floatY: number;
+}> = [
   {
-    id: 'report-card-0',
     img: ASSETS.heroStreet,
     objPos: '50% 78%',
-    tag: '01 · Street context',
-    title: 'Sector 14 lane',
-    stepLabel: 'Spot issue',
-    detail: 'Broken road edge spotted near the morning residential turn',
-    status: 'Located · Ward 14',
-    category: 'Street Context',
-    location: 'Sector 14 Main Turn, Gurugram',
-    submittedDate: '27 Nov · 08:14 AM',
-    voiceNote: '"Sector 14 lane ke mod par road tooti hui hai..."',
     targetSection: 'discover',
     arcSwayX: -84,
     floatDelay: 0,
     floatY: -5,
   },
   {
-    id: 'report-card-1',
     img: ASSETS.potholeCloseup,
     objPos: '50% 50%',
-    tag: '02 · Close-up photo',
-    title: 'Broken asphalt patch',
-    stepLabel: 'Capture',
-    detail: 'Deep road cavity risking two-wheeler skids near school turn',
-    status: 'Verified & Routed',
-    category: 'Road Damage / Pothole',
-    location: 'Ward 14 · Sector 14 Residential Lane',
-    submittedDate: '27 Nov · Voice + Photo',
-    voiceNote: '"Sector 14 park ke paas bada gaddha hai, 5 din se..."',
     targetSection: 'capture',
     arcSwayX: -38,
     floatDelay: 0.45,
     floatY: -7,
   },
   {
-    id: 'report-card-2',
     img: ASSETS.urbanIndia,
     objPos: '50% 50%',
-    tag: '03 · Spoken voice',
-    title: '"Outside Sector 14 park"',
-    stepLabel: 'Describe',
-    detail: 'Hindi / Hinglish voice explanation transcribed into clear text',
-    status: 'Voice captured',
-    category: 'Multilingual Voice Note',
-    location: 'Community Park Gate, Sector 14',
-    submittedDate: '27 Nov · 18 sec audio',
-    voiceNote: '"Community park ke bahar school ke paas problem hai..."',
     targetSection: 'voice',
     arcSwayX: 0,
     floatDelay: 0.9,
     floatY: -6,
   },
   {
-    id: 'report-card-3',
     img: ASSETS.ruralIndia,
     objPos: '50% 50%',
-    tag: '04 · Landmark lock',
-    title: 'Community school route',
-    stepLabel: 'Organise',
-    detail: 'Matched automatically to the local road maintenance unit',
-    status: '7 fields structured',
-    category: 'Landmark & Routing',
-    location: 'Near Community School Crossing',
-    submittedDate: '27 Nov · Auto-mapped',
-    voiceNote: '"School wali gali ke saamne landmark note kiya..."',
     targetSection: 'organise',
     arcSwayX: 42,
     floatDelay: 1.3,
     floatY: -7,
   },
   {
-    id: 'report-card-4',
     img: ASSETS.potholeCloseup,
     objPos: '72% 45%',
-    tag: '05 · Organised draft',
-    title: 'NS-DEMO-0142 ready',
-    stepLabel: 'Actionable',
-    detail: 'Reviewed by citizen and saved to neighbourhood history',
-    status: 'Ready for follow-up',
-    category: 'Citizen Record',
-    location: 'Ward 14 Civic History',
-    submittedDate: '27 Nov · Confirmed',
-    voiceNote: '"Citizen reviewed & saved draft NS-DEMO-0142"',
     targetSection: 'saved',
     arcSwayX: 88,
     floatDelay: 1.7,
     floatY: -5,
   },
 ];
+
+const REPORT_CARDS = REPORT_CARD_META;
 
 function clamp(v: number, min: number, max: number) {
   return Math.max(min, Math.min(max, v));
@@ -241,6 +191,13 @@ function computeFanSlotPose(
 export function HeroAndChangeShowcase({
   onOpenReportDemo,
 }: HeroAndChangeShowcaseProps) {
+  const { dict } = useI18n();
+  const h = dict.hero;
+  const hd = dict.hero.deck;
+  const localizedCards: HeroCardConfig[] = REPORT_CARD_META.map((meta, i) => ({
+    ...meta,
+    ...h.cards[i],
+  }));
   const reducedMotion = useReducedMotion();
 
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -760,7 +717,7 @@ export function HeroAndChangeShowcase({
   };
 
   const scrollToHeroPhase = (targetPhase: number) => {
-    const clamped = clamp(targetPhase, 0, HERO_CHAPTERS.length - 1);
+    const clamped = clamp(targetPhase, 0, h.chapters.length - 1);
     const heroEl = heroSectionRef.current;
     if (!isDesktopStage || !heroEl) {
       setHeroPhase(clamped);
@@ -775,9 +732,9 @@ export function HeroAndChangeShowcase({
     });
   };
 
-  const activeCard = REPORT_CARDS[activeIndex] ?? REPORT_CARDS[0];
+  const activeCard = localizedCards[activeIndex] ?? localizedCards[0];
   const formattedNumber = String(activeIndex + 1).padStart(2, '0');
-  const totalFormatted = String(REPORT_CARDS.length).padStart(2, '0');
+  const totalFormatted = String(localizedCards.length).padStart(2, '0');
 
   return (
     <div ref={wrapperRef} className="relative overflow-x-clip">
@@ -788,13 +745,13 @@ export function HeroAndChangeShowcase({
       {isDesktopStage && (
         <div
           ref={overlayRef}
-          aria-label="Scroll-driven civic report cards"
+          aria-label={h.cardsAria}
           style={{
             transformStyle: 'preserve-3d',
           }}
           className="pointer-events-none sticky top-0 z-25 -mb-[100svh] h-[100svh] w-full overflow-x-clip"
         >
-          {REPORT_CARDS.map((card, i) => {
+          {localizedCards.map((card, i) => {
             const isActive = inFanPhase && i === activeIndex;
             return (
               <button
@@ -877,7 +834,7 @@ export function HeroAndChangeShowcase({
         className={`relative bg-[#F5F7FA] ${
           isDesktopStage ? 'h-[460vh]' : 'flex min-h-[max(600px,100svh)] flex-col justify-center py-16'
         }`}
-        aria-label="Hero: Discover the problem"
+        aria-label={h.sectionAria}
       >
         <div
           ref={heroStageRef}
@@ -913,26 +870,26 @@ export function HeroAndChangeShowcase({
               >
                 <div className="hero-fade-item font-mono-tabular flex items-center gap-2.5 text-[12px] font-semibold tracking-[0.095em] text-[#256B83]">
                   <span className="inline-block h-[2px] w-[29px] bg-[#256B83]" />
-                  <span>{useI18n().dict.landing.heroEyebrow}</span>
+                  <span>{dict.landing.heroEyebrow}</span>
                 </div>
 
                 <h1 className="font-display mt-6 mb-5 text-[clamp(3.1rem,5.7vw,6.4rem)] leading-[1.025] font-normal tracking-[-0.05em] text-[#172B3A]">
                   <span className="hero-line-reveal block will-change-transform">
-                    {useI18n().dict.landing.heroLine1}
+                    {dict.landing.heroLine1}
                   </span>
                   <span className="hero-line-reveal block will-change-transform">
-                    {useI18n().dict.landing.heroLine2}
+                    {dict.landing.heroLine2}
                   </span>
                   <span className="hero-line-reveal block will-change-transform">
                     <em className="not-italic text-[#256B83]">
-                      {useI18n().dict.landing.heroVoiceWord}
+                      {dict.landing.heroVoiceWord}
                     </em>{' '}
-                    {useI18n().dict.landing.heroLine3Suffix}
+                    {dict.landing.heroLine3Suffix}
                   </span>
                 </h1>
 
                 <p className="hero-fade-item max-w-[415px] text-[clamp(1rem,1.22vw,1.375rem)] leading-[1.5] text-[#526579]">
-                  {useI18n().dict.landing.heroSubheadline}
+                  {dict.landing.heroSubheadline}
                 </p>
 
                 <div className="hero-fade-item mt-[26px] flex flex-wrap items-center gap-[22px]">
@@ -942,7 +899,7 @@ export function HeroAndChangeShowcase({
                     className="btn-press inline-flex items-center gap-[9px] rounded-full bg-[#256B83] px-[23px] py-[14px] text-[15px] font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1D586D]"
                   >
                     <Mic className="h-[18px] w-[18px]" />
-                    <span>{useI18n().dict.landing.heroCtaReport}</span>
+                    <span>{dict.landing.heroCtaReport}</span>
                   </button>
 
                   <button
@@ -951,7 +908,7 @@ export function HeroAndChangeShowcase({
                     className="btn-press inline-flex items-center gap-[9px] bg-transparent text-[14px] font-medium text-[#172B3A] transition-colors hover:text-[#1D586D]"
                   >
                     <Play className="h-[15px] w-[15px] text-[#256B83]" />
-                    <span>{useI18n().dict.landing.heroCtaDemo}</span>
+                    <span>{dict.landing.heroCtaDemo}</span>
                   </button>
                 </div>
               </div>
@@ -987,7 +944,7 @@ export function HeroAndChangeShowcase({
                       >
                         <img
                           src={ASSETS.heroStreet}
-                          alt="Sunlit Indian residential street with a water-filled pothole in the foreground"
+                          alt={h.heroStreetAlt}
                           referrerPolicy="no-referrer"
                           className="h-full w-full object-cover"
                         />
@@ -999,7 +956,7 @@ export function HeroAndChangeShowcase({
                   <div className="pointer-events-none absolute inset-x-5 top-[19px] flex items-center justify-between text-white">
                     <span className="font-mono-tabular inline-flex items-center gap-2 rounded-[3px] bg-[#fffffff0] px-[10px] py-[6px] text-[12px] font-medium tracking-[0.1em] text-[#172B3A]">
                       <i className="inline-block h-[6px] w-[6px] animate-pulse rounded-full bg-[#256B83]" />
-                      FIELD DEMO
+                      {h.fieldDemoBadge}
                     </span>
                     <Camera className="h-[18px] w-[18px] drop-shadow" />
                   </div>
@@ -1026,7 +983,7 @@ export function HeroAndChangeShowcase({
                     <button
                       type="button"
                       onClick={() => scrollToHeroPhase(2)}
-                      aria-label="Capture demonstration photo"
+                      aria-label={h.capturePhotoAria}
                       className="btn-press absolute bottom-[18px] left-[calc(50%-22px)] h-[44px] w-[44px] rounded-full border-[3px] border-white bg-[#ffffffd9] outline-2 outline-[#82968e]"
                     />
                   )}
@@ -1035,7 +992,7 @@ export function HeroAndChangeShowcase({
                   {heroPhase === 2 && (
                     <div className="hero-appear absolute right-[22px] bottom-[20px] inline-flex items-center gap-[10px] rounded-[30px] bg-[#E8F4EF] px-[13px] py-[7px] text-[13px] font-medium text-[#218567] shadow-sm">
                       <Check className="h-4 w-4 text-[#218567]" />
-                      <span>Photo attached</span>
+                      <span>{h.stage.photoAttached}</span>
                     </div>
                   )}
                 </div>
@@ -1045,9 +1002,9 @@ export function HeroAndChangeShowcase({
                   <div className="font-mono-tabular flex items-center justify-between pt-3 text-[12px] tracking-[0.095em] text-[#526579]">
                     <span className="inline-flex items-center gap-[10px] tracking-normal">
                       <MapPin className="h-[14px] w-[14px]" />
-                      Sector 14, India
+                      {h.sectorLocationLabel}
                     </span>
-                    <span>ROAD DAMAGE</span>
+                    <span>{h.roadDamageTag}</span>
                   </div>
                 )}
               </div>
@@ -1066,10 +1023,10 @@ export function HeroAndChangeShowcase({
               {/* Mobile / Compact 5-card preview grid */}
               {!isDesktopStage && (
                 <div
-                  aria-label="Civic report steps preview"
+                  aria-label={h.mobileCardsAria}
                   className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-5"
                 >
-                  {REPORT_CARDS.map((card, i) => (
+                  {localizedCards.map((card, i) => (
                     <button
                       key={card.id}
                       type="button"
@@ -1114,7 +1071,7 @@ export function HeroAndChangeShowcase({
               }`}
             >
               <span className="font-mono-tabular block text-[12px] font-semibold tracking-[0.095em] text-[#256B83]">
-                {heroPhase === 1 ? 'CAMERA VIEW' : 'EVIDENCE'}
+                {heroPhase === 1 ? h.cameraViewEyebrow : h.evidenceEyebrow}
               </span>
 
               <h2
@@ -1124,7 +1081,7 @@ export function HeroAndChangeShowcase({
                     : 'my-5 text-[clamp(34px,4vw,72px)]'
                 }`}
               >
-                {heroPhase === 1 ? 'Capture the problem.' : 'One photo, attached.'}
+                {heroPhase === 1 ? h.captureProblemTitle : h.onePhotoAttachedTitle}
               </h2>
 
               <button
@@ -1132,7 +1089,7 @@ export function HeroAndChangeShowcase({
                 onClick={() => scrollToHeroPhase(heroPhase + 1)}
                 className="btn-press inline-flex items-center gap-[9px] rounded-full border border-[#C8D4DE] bg-white px-[23px] py-[14px] text-[15px] font-semibold text-[#172B3A] transition-colors hover:border-[#256B83]"
               >
-                {heroPhase === 1 ? 'Take photo' : 'Continue to voice'}
+                {heroPhase === 1 ? h.takePhotoBtn : h.continueToVoiceBtn}
               </button>
             </div>
           )}
@@ -1155,13 +1112,13 @@ export function HeroAndChangeShowcase({
             </div>
 
             <div className="flex items-center gap-1.5 min-[900px]:gap-[22px]">
-              {HERO_CHAPTERS.map((c, i) => {
+              {h.chapters.map((c, i) => {
                 const active = heroPhase === i;
                 return (
                   <button
                     key={c}
                     type="button"
-                    aria-label={`Go to ${c}`}
+                    aria-label={`${h.goToChapterPrefix} ${c}`}
                     aria-current={active ? 'step' : undefined}
                     onClick={() => scrollToHeroPhase(i)}
                     className={`font-mono-tabular flex items-center gap-[7px] bg-transparent py-2 text-[0px] tracking-normal transition-colors min-[900px]:py-0 min-[900px]:text-[12px] ${
@@ -1184,7 +1141,7 @@ export function HeroAndChangeShowcase({
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                aria-label="Previous chapter"
+                aria-label={h.prevChapterAria}
                 disabled={heroPhase === 0}
                 onClick={() => scrollToHeroPhase(heroPhase - 1)}
                 className="inline-flex h-[31px] w-[31px] items-center justify-center rounded-full border border-[#DCE5EC] bg-transparent text-[#172B3A] transition-colors hover:border-[#256B83] disabled:opacity-45 min-[900px]:h-[33px] min-[900px]:w-[33px]"
@@ -1193,8 +1150,8 @@ export function HeroAndChangeShowcase({
               </button>
               <button
                 type="button"
-                aria-label="Next chapter"
-                disabled={heroPhase === HERO_CHAPTERS.length - 1}
+                aria-label={h.nextChapterAria}
+                disabled={heroPhase === h.chapters.length - 1}
                 onClick={() => scrollToHeroPhase(heroPhase + 1)}
                 className="inline-flex h-[31px] w-[31px] items-center justify-center rounded-full border border-[#DCE5EC] bg-transparent text-[#172B3A] transition-colors hover:border-[#256B83] disabled:opacity-45 min-[900px]:h-[33px] min-[900px]:w-[33px]"
               >
@@ -1220,7 +1177,7 @@ export function HeroAndChangeShowcase({
         <section
           id="every-report"
           ref={changeSectionRef}
-          aria-label="Every Report Starts a Change — 3D Report Fan"
+          aria-label={hd.sectionAria}
           className="relative h-[440vh] scroll-mt-16 border-t border-[var(--line)] bg-[var(--paper)]"
         >
           <div
@@ -1242,11 +1199,11 @@ export function HeroAndChangeShowcase({
                 <div className="max-w-2xl">
                   <div className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-[var(--teal-dark)]">
                     <Route className="h-3.5 w-3.5" />
-                    <span>FROM CITIZEN VOICE TO ACTION</span>
+                    <span>{hd.eyebrow}</span>
                   </div>
                   <h2 className="font-display mt-1 text-[clamp(1.65rem,3vw,2.75rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[var(--ink)]">
-                    Every Report{' '}
-                    <span className="text-[var(--muted)]">Starts a Change.</span>
+                    {hd.headingMain}{' '}
+                    <span className="text-[var(--muted)]">{hd.headingMuted}</span>
                   </h2>
                 </div>
 
@@ -1255,8 +1212,8 @@ export function HeroAndChangeShowcase({
                   <span className="font-mono-tabular text-xs font-semibold text-[var(--ink)]">
                     {formattedNumber}/{totalFormatted}
                   </span>
-                  <div className="flex items-center gap-1.5" role="tablist" aria-label="Report steps">
-                    {REPORT_CARDS.map((card, i) => {
+                  <div className="flex items-center gap-1.5" role="tablist" aria-label={hd.reportStepsAria}>
+                    {localizedCards.map((card, i) => {
                       const isCurrent = i === activeIndex;
                       const isPast = i < activeIndex;
                       return (
@@ -1265,7 +1222,7 @@ export function HeroAndChangeShowcase({
                           type="button"
                           role="tab"
                           aria-selected={isCurrent}
-                          aria-label={`Jump to report ${i + 1}: ${card.title}`}
+                          aria-label={`${hd.jumpToReportPrefix} ${i + 1}: ${card.title}`}
                           onClick={() => scrollToFanCard(i)}
                           className={`h-2 rounded-full transition-all duration-300 ${
                             isCurrent
@@ -1328,7 +1285,7 @@ export function HeroAndChangeShowcase({
                     <div key={activeCard.id} className="mt-5 transition-opacity duration-300">
                       <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)]">
                         <CheckCircle2 className="h-3.5 w-3.5 text-[var(--teal)]" />
-                        <span>Stage {formattedNumber} · {activeCard.stepLabel}</span>
+                        <span>{hd.stagePrefix} {formattedNumber} · {activeCard.stepLabel}</span>
                       </span>
 
                       <h3 className="font-display mt-1.5 text-[clamp(1.4rem,2.2vw,1.95rem)] leading-[1.14] font-semibold tracking-[-0.025em] text-[var(--ink)]">
@@ -1343,7 +1300,7 @@ export function HeroAndChangeShowcase({
                         <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
                           <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.1em] text-[var(--muted)] uppercase">
                             <MapPin className="h-3 w-3 text-[var(--teal-dark)]" />
-                            Location
+                            {hd.locationLabel}
                           </span>
                           <span className="mt-1 block text-xs font-semibold text-[var(--ink)] sm:text-[13px]">
                             {activeCard.location}
@@ -1353,7 +1310,7 @@ export function HeroAndChangeShowcase({
                         <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
                           <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.1em] text-[var(--muted)] uppercase">
                             <Calendar className="h-3 w-3 text-[var(--teal-dark)]" />
-                            Reporting Detail
+                            {hd.reportingDetailLabel}
                           </span>
                           <span className="mt-1 block text-xs font-semibold text-[var(--ink)] sm:text-[13px]">
                             {activeCard.submittedDate}
@@ -1364,7 +1321,7 @@ export function HeroAndChangeShowcase({
                       <div className="mt-3 rounded-xl border border-[var(--mint)] bg-[var(--mint-soft)]/50 p-3.5">
                         <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.1em] text-[var(--teal-dark)] uppercase">
                           <Mic className="h-3 w-3" />
-                          Citizen Context
+                          {hd.citizenContextLabel}
                         </span>
                         <p className="mt-1 text-xs leading-relaxed font-medium text-[var(--ink)] sm:text-[13px]">
                           {activeCard.voiceNote}
@@ -1374,7 +1331,7 @@ export function HeroAndChangeShowcase({
 
                     <div className="mt-6 border-t border-[var(--line)] pt-4">
                       <div className="flex items-center justify-between text-[11px] font-medium text-[var(--ink2)]">
-                        <span>Five-report journey</span>
+                        <span>{hd.journeyProgressLabel}</span>
                         <span
                           ref={progressPctRef}
                           className="font-mono-tabular font-semibold text-[var(--teal-dark)]"
@@ -1397,22 +1354,22 @@ export function HeroAndChangeShowcase({
                           onClick={() => jumpToTarget(activeCard.targetSection)}
                           className="btn-press inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--teal-dark)] hover:text-[var(--ink)]"
                         >
-                          <span>Inspect this step below</span>
+                          <span>{hd.inspectStepBtn}</span>
                           <ArrowRight className="h-3.5 w-3.5" />
                         </button>
 
-                        {activeIndex === REPORT_CARDS.length - 1 ? (
+                        {activeIndex === localizedCards.length - 1 ? (
                           <button
                             type="button"
                             onClick={() => jumpToTarget('discover')}
                             className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#23272B]"
                           >
-                            <span>Continue story</span>
+                            <span>{hd.continueStoryBtn}</span>
                             <ArrowDown className="h-3.5 w-3.5 text-[var(--mint)]" />
                           </button>
                         ) : (
                           <span className="text-[11px] text-[var(--muted)]">
-                            Scroll to advance fan
+                            {hd.scrollHint}
                           </span>
                         )}
                       </div>
@@ -1425,7 +1382,7 @@ export function HeroAndChangeShowcase({
         </section>
       ) : (
         <EveryReportDeckSection
-          cards={REPORT_CARDS}
+          cards={localizedCards}
           onJumpToSection={jumpToTarget}
         />
       )}

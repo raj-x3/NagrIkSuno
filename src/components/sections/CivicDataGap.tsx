@@ -4,11 +4,15 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Info, RotateCcw } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { CIVIC_GAP_METRICS, CivicGapMetric } from '../../lib/assets';
+import { useI18n } from '../../i18n';
+import { CIVIC_GAP_METRICS } from '../../lib/assets';
 
 gsap.registerPlugin(ScrollTrigger);
 
-function formatMetricValue(val: number, metric: CivicGapMetric): string {
+function formatMetricValue(
+  val: number,
+  metric: { target: number; decimals: number; prefix?: string; suffix: string },
+): string {
   const prefix = metric.prefix ?? '';
   if (metric.decimals > 0) {
     return `${prefix}${val.toFixed(metric.decimals)}${metric.suffix}`;
@@ -24,11 +28,17 @@ export function CivicDataGap() {
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const reducedMotion = useReducedMotion();
   const [hasAnimated, setHasAnimated] = useState(false);
+  const { dict } = useI18n();
+  const cg = dict.sections.civicGap;
+  const localizedMetrics = CIVIC_GAP_METRICS.map((m, i) => ({
+    ...m,
+    ...cg.metrics[i],
+  }));
 
   const runCounterAnimation = useCallback(() => {
     if (reducedMotion) return;
 
-    CIVIC_GAP_METRICS.forEach((metric, idx) => {
+    localizedMetrics.forEach((metric, idx) => {
       const el = numberRefs.current[idx];
       const card = cardRefs.current[idx];
       if (!el) return;
@@ -91,7 +101,7 @@ export function CivicDataGap() {
     );
 
     setHasAnimated(true);
-  }, [reducedMotion]);
+  }, [reducedMotion, localizedMetrics]);
 
   useGSAP(
     () => {
@@ -133,22 +143,20 @@ export function CivicDataGap() {
   return (
     <section
       ref={sectionRef}
-      aria-label="Unreported civic problems scale and benchmarks"
+      aria-label={cg.aria}
       className="border-t border-[var(--line)] bg-[var(--paper)] px-5 py-20 sm:px-8 lg:px-12 lg:py-26"
     >
       <div className="mx-auto max-w-[1240px]">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold tracking-[0.14em] text-[var(--teal-dark)]">
-              THE CIVIC REPORTING GAP
+              {cg.eyebrow}
             </p>
             <h2 className="font-display mt-3 text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--ink)] [text-wrap:balance]">
-              Millions of everyday problems go unheard every year.
+              {cg.heading}
             </h2>
             <p className="mt-3.5 text-base leading-relaxed text-[var(--ink2)]">
-              When citizens are given a simple channel, issues get fixed. Most
-              problems stay invisible simply because filing a complaint takes too
-              much effort.
+              {cg.subheading}
             </p>
           </div>
 
@@ -159,14 +167,14 @@ export function CivicDataGap() {
               className="btn-press inline-flex min-h-[40px] w-fit shrink-0 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--white)] px-4 text-xs font-semibold text-[var(--ink)] hover:border-[var(--teal)] hover:bg-[var(--mint-soft)]"
             >
               <RotateCcw className="h-3.5 w-3.5 text-[var(--teal-dark)]" />
-              <span>Replay counter</span>
+              <span>{cg.replayCounter}</span>
             </button>
           )}
         </div>
 
         {/* 4 Multi-Metric Fast-Counting Cards */}
         <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {CIVIC_GAP_METRICS.map((metric, idx) => (
+          {localizedMetrics.map((metric, idx) => (
             <div
               key={metric.id}
               ref={(el) => {

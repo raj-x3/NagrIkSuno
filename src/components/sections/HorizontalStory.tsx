@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FileText, MapPin, Mic } from 'lucide-react';
 import { useRef } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useI18n } from '../../i18n';
 import { ASSETS } from '../../lib/assets';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -12,6 +13,8 @@ export function HorizontalStory() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
+  const { dict } = useI18n();
+  const hs = dict.sections.horizontalStory;
 
   useGSAP(
     () => {
@@ -66,11 +69,11 @@ export function HorizontalStory() {
     return (
       <section
         className="border-t border-[var(--line)] bg-[var(--paper)] px-5 py-20 sm:px-8 lg:px-12"
-        aria-label="National reach statement"
+        aria-label={hs.aria}
       >
         <div className="mx-auto max-w-[1200px]">
           <h2 className="font-display text-[clamp(2rem,5vw,4rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-[var(--ink)]">
-            Every street. Every village. Every voice deserves to be heard.
+            {hs.reducedHeadline}
           </h2>
         </div>
       </section>
@@ -81,7 +84,7 @@ export function HorizontalStory() {
     <section
       ref={sectionRef}
       className="relative flex h-[92svh] items-center overflow-hidden border-t border-[var(--line)] bg-[var(--paper)]"
-      aria-label="Horizontal storytelling statement"
+      aria-label={hs.aria}
     >
       <div
         ref={trackRef}
@@ -89,7 +92,7 @@ export function HorizontalStory() {
       >
         {/* Part 1 */}
         <span className="font-display text-[clamp(2.4rem,6.5vw,5.4rem)] font-semibold tracking-[-0.035em] text-[var(--ink)]">
-          Every street.
+          {hs.part1}
         </span>
 
         {/* Microphone Illustration Token */}
@@ -99,41 +102,41 @@ export function HorizontalStory() {
           </span>
           <div className="text-left whitespace-normal">
             <span className="block text-xs font-semibold text-[var(--ink)]">
-              Natural speech
+              {hs.micTitle}
             </span>
             <span className="block text-[11px] text-[var(--muted)]">
-              No form jargon
+              {hs.micSub}
             </span>
           </div>
         </div>
 
         {/* Part 2 */}
         <span className="font-display text-[clamp(2.4rem,6.5vw,5.4rem)] font-semibold tracking-[-0.035em] text-[var(--ink2)]">
-          Every village.
+          {hs.part2}
         </span>
 
         {/* Location Pin + Captured Photo Mini-Card */}
         <div className="horiz-pop-card inline-flex shrink-0 items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--white)] p-2.5 pr-4 shadow-[0_10px_28px_rgba(41,54,51,0.06)]">
           <img
             src={ASSETS.potholeCloseup}
-            alt="Captured road issue"
+            alt={hs.photoAlt}
             referrerPolicy="no-referrer"
             className="h-14 w-18 rounded-xl object-cover"
           />
           <div className="text-left">
             <span className="flex items-center gap-1 text-xs font-semibold text-[var(--ink)]">
               <MapPin className="h-3.5 w-3.5 text-[var(--teal-dark)]" />
-              Sector 14
+              {hs.locTitle}
             </span>
             <span className="block text-[11px] text-[var(--muted)]">
-              Photo evidence
+              {hs.locSub}
             </span>
           </div>
         </div>
 
         {/* Part 3 */}
         <span className="font-display text-[clamp(2.4rem,6.5vw,5.4rem)] font-semibold tracking-[-0.035em] text-[var(--ink)]">
-          Every voice deserves to be heard.
+          {hs.part3}
         </span>
 
         {/* Complaint Document Token */}
@@ -143,7 +146,7 @@ export function HorizontalStory() {
           </span>
           <div className="text-left">
             <span className="block text-xs font-semibold text-[var(--ink)]">
-              Organised report
+              {hs.docTitle}
             </span>
             <span className="font-mono-tabular block text-[11px] text-[var(--ink2)]">
               NS-DEMO-0142

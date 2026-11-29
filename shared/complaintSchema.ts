@@ -90,19 +90,21 @@ export const AiTurnResponseSchema = z.object({
 
 export type AiTurnResponse = z.infer<typeof AiTurnResponseSchema>;
 
-export const CreateComplaintRequestSchema = z.object({
-  language: z.enum(['en', 'hi']),
-  conversationLanguage: z.enum(['en', 'hi']).optional(),
-  documentLanguage: z.enum(['en', 'hi']).optional(),
-  category: z.enum(COMPLAINT_CATEGORIES),
-  title: z.string().trim().min(2).max(180),
-  location: z.string().trim().min(2).max(240),
-  landmark: z.string().trim().max(240).default(''),
-  duration: z.string().trim().max(120).default(''),
-  description: z.string().trim().min(3).max(1200),
-  authoritySuggestion: z.string().trim().max(240).default(''),
-  photoPath: z.string().trim().max(400).nullable().optional(),
-});
+export const CreateComplaintRequestSchema = z
+  .object({
+    language: z.enum(['en', 'hi']),
+    conversationLanguage: z.enum(['en', 'hi']).optional(),
+    documentLanguage: z.enum(['en', 'hi']).optional(),
+    category: z.enum(COMPLAINT_CATEGORIES),
+    title: z.string().trim().min(2).max(180),
+    location: z.string().trim().min(2).max(240),
+    landmark: z.string().trim().max(240).default(''),
+    duration: z.string().trim().max(120).default(''),
+    description: z.string().trim().min(3).max(1200),
+    authoritySuggestion: z.string().trim().max(240).default(''),
+    photoPath: z.string().trim().max(400).nullable().optional(),
+  })
+  .strict();
 
 export type CreateComplaintRequest = z.infer<typeof CreateComplaintRequestSchema>;
 

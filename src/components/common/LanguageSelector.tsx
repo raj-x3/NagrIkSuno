@@ -112,7 +112,9 @@ export function LanguageSelector({
 
                 {lang.enabled ? (
                   <span className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#256B83] ring-1 ring-[#DCE5EC]">
-                    {caps.sttAvailable ? 'Voice' : 'Text'}
+                    {caps.sttAvailable
+                      ? dict.languageSelector.voiceBadge
+                      : dict.languageSelector.textBadge}
                   </span>
                 ) : (
                   <span className="rounded-md bg-[#F0F3F6] px-1.5 py-0.5 text-[10px] font-medium text-[#8291A0]">

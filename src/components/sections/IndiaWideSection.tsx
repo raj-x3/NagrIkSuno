@@ -4,37 +4,20 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Languages } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useI18n } from '../../i18n';
 import { ASSETS } from '../../lib/assets';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const LANGUAGE_EXAMPLES = {
-  english: {
-    label: 'English',
-    quote:
-      'There is a large pothole outside my building in Sector 14 near the community park.',
-    note: 'Clean English voice capture',
-  },
-  hindi: {
-    label: 'Hindi',
-    quote:
-      'सेक्टर 14 में कम्युनिटी पार्क के पास सड़क पर एक बड़ा गड्ढा है, पाँच दिनों से ठीक नहीं हुआ।',
-    note: 'Devanagari & spoken Hindi support',
-  },
-  hinglish: {
-    label: 'Hinglish',
-    quote:
-      'Sector 14 mein community park ke paas road par bada pothole hai, paanch din se aisa hi hai.',
-    note: 'Mixed everyday conversational speech',
-  },
-} as const;
-
-type LangKey = keyof typeof LANGUAGE_EXAMPLES;
+type LangKey = 'english' | 'hindi' | 'hinglish';
+const LANG_KEYS: LangKey[] = ['english', 'hindi', 'hinglish'];
 
 export function IndiaWideSection() {
   const [selectedLang, setSelectedLang] = useState<LangKey>('hinglish');
   const sectionRef = useRef<HTMLElement | null>(null);
   const reducedMotion = useReducedMotion();
+  const { dict } = useI18n();
+  const iw = dict.sections.indiaWide;
 
   useGSAP(
     () => {
@@ -100,18 +83,18 @@ export function IndiaWideSection() {
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold tracking-[0.14em] text-[var(--teal-dark)]">
-              MADE FOR ALL OF INDIA
+              {iw.eyebrow}
             </p>
             <h2 className="font-display mt-3 text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--ink)] [text-wrap:balance]">
-              Wherever you live,{' '}
-              <span className="text-[var(--muted)]">your voice matters.</span>
+              {iw.headingMain}{' '}
+              <span className="text-[var(--muted)]">{iw.headingMuted}</span>
             </h2>
           </div>
 
           {/* Language Preview Switcher */}
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-1.5">
-            <div className="flex items-center gap-1" role="tablist" aria-label="Language preview">
-              {(Object.keys(LANGUAGE_EXAMPLES) as LangKey[]).map((key) => {
+            <div className="flex items-center gap-1" role="tablist" aria-label={iw.tablistAria}>
+              {LANG_KEYS.map((key) => {
                 const active = selectedLang === key;
                 return (
                   <button
@@ -126,7 +109,7 @@ export function IndiaWideSection() {
                         : 'text-[var(--ink2)] hover:text-[var(--ink)]'
                     }`}
                   >
-                    {LANGUAGE_EXAMPLES[key].label}
+                    {iw.langLabels[key]}
                   </button>
                 );
               })}
@@ -142,12 +125,10 @@ export function IndiaWideSection() {
             </span>
             <div>
               <p className="text-sm font-medium text-[var(--ink)]">
-                &ldquo;{LANGUAGE_EXAMPLES[selectedLang].quote}&rdquo;
+                &ldquo;{iw.examples[selectedLang].quote}&rdquo;
               </p>
               <p className="mt-1 text-xs text-[var(--ink2)]">
-                {LANGUAGE_EXAMPLES[selectedLang].note} · Launching with Hindi,
-                English, and Hinglish, with regional-language expansion planned
-                next.
+                {iw.examples[selectedLang].note} · {iw.launchNoteSuffix}
               </p>
             </div>
           </div>
@@ -160,7 +141,7 @@ export function IndiaWideSection() {
             <div className="india-photo-frame aspect-[4/3] w-full overflow-hidden bg-[var(--paper)] will-change-transform">
               <img
                 src={ASSETS.urbanIndia}
-                alt="Indian urban residential neighbourhood with apartment balconies, paved road, streetlight, and waste bin"
+                alt={iw.urban.alt}
                 referrerPolicy="no-referrer"
                 className="india-photo-img h-full w-full object-cover will-change-transform"
               />
@@ -168,21 +149,19 @@ export function IndiaWideSection() {
             <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
               <div>
                 <p className="text-xs font-semibold tracking-wider text-[var(--teal-dark)]">
-                  METROPOLITAN &amp; URBAN COLONIES
+                  {iw.urban.eyebrow}
                 </p>
                 <h3 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--ink)]">
-                  Urban neighbourhoods
+                  {iw.urban.title}
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink2)]">
-                  Built for dense residential sectors, housing colonies, and busy
-                  commuter lanes where municipal issues often fall between wards.
+                  {iw.urban.body}
                 </p>
               </div>
               <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[var(--line)] pt-4 text-xs font-medium text-[var(--ink)] sm:text-[13px]">
-                <li>· Damaged roads &amp; potholes</li>
-                <li>· Overflowing garbage bins</li>
-                <li>· Blocked storm drainage</li>
-                <li>· Non-working streetlights</li>
+                {iw.urban.bullets.map((b) => (
+                  <li key={b}>· {b}</li>
+                ))}
               </ul>
             </div>
           </article>
@@ -192,7 +171,7 @@ export function IndiaWideSection() {
             <div className="india-photo-frame aspect-[4/3] w-full overflow-hidden bg-[var(--paper)] will-change-transform">
               <img
                 src={ASSETS.ruralIndia}
-                alt="Indian rural village lane with homes, community water handpump, school building, and trees"
+                alt={iw.rural.alt}
                 referrerPolicy="no-referrer"
                 className="india-photo-img h-full w-full object-cover will-change-transform"
               />
@@ -200,21 +179,19 @@ export function IndiaWideSection() {
             <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
               <div>
                 <p className="text-xs font-semibold tracking-wider text-[var(--teal-dark)]">
-                  SMALL TOWNS &amp; GRAM PANCHAYATS
+                  {iw.rural.eyebrow}
                 </p>
                 <h3 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--ink)]">
-                  Rural &amp; semi-urban communities
+                  {iw.rural.title}
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink2)]">
-                  Designed for voice-first clarity so citizens do not need English
-                  typing skills or complex portal navigation to record local issues.
+                  {iw.rural.body}
                 </p>
               </div>
               <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[var(--line)] pt-4 text-xs font-medium text-[var(--ink)] sm:text-[13px]">
-                <li>· Village-road damage</li>
-                <li>· Drinking-water shortages</li>
-                <li>· Sanitation &amp; handpumps</li>
-                <li>· Local public facilities</li>
+                {iw.rural.bullets.map((b) => (
+                  <li key={b}>· {b}</li>
+                ))}
               </ul>
             </div>
           </article>

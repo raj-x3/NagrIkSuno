@@ -1,8 +1,8 @@
 export const ASSETS = {
   heroStreet: '/assets/street.webp',
   potholeCloseup: '/src/assets/images/indian_pothole_closeup_1795718098123.jpg',
-  urbanIndia: '/src/assets/images/india_urban_neighbourhood_1795718098533.jpg',
-  ruralIndia: '/src/assets/images/india_rural_village_1795718099296.jpg',
+  urbanIndia: '/assets/civic-confirm-real.jpg',
+  ruralIndia: '/assets/community-1.webp',
   community0: '/assets/community-0.webp',
   community1: '/assets/community-1.webp',
   community2: '/assets/community-2.webp',

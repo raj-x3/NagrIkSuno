@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Mic, RotateCcw, Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useI18n } from '../../i18n';
 import { MULTILINGUAL_CONVERSATIONS, VoiceLang } from '../../lib/assets';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -25,6 +26,8 @@ export function VoiceSection({ voiceLang, onChangeVoiceLang }: VoiceSectionProps
     'Listening',
   );
   const [replaySeed, setReplaySeed] = useState(0);
+  const { dict } = useI18n();
+  const v = dict.story.voice;
 
   const turns = MULTILINGUAL_CONVERSATIONS[voiceLang].turns;
 
@@ -157,35 +160,33 @@ export function VoiceSection({ voiceLang, onChangeVoiceLang }: VoiceSectionProps
       id="voice"
       ref={sectionRef}
       className="scroll-mt-24 border-t border-[var(--line)] bg-[var(--white)] lg:min-h-[160vh]"
-      aria-label="Section 04: Describe the problem by voice"
+      aria-label={v.sectionAria}
     >
       <div className="mx-auto flex max-w-[1240px] flex-col justify-center overflow-x-clip px-5 py-16 sm:px-8 lg:sticky lg:top-0 lg:min-h-[100svh] lg:px-12 lg:py-22">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left: Editorial Copy + Language Controls */}
           <div ref={copyColRef} className="will-change-transform lg:col-span-5">
             <span className="font-mono-tabular text-xs font-semibold tracking-wider text-[var(--teal-dark)]">
-              04 · TELL US WHAT HAPPENED
+              {v.eyebrow}
             </span>
 
             <h2 className="font-display mt-3 text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-[var(--ink)] [text-wrap:balance]">
-              No forms. No complicated steps.{' '}
-              <span className="text-[var(--muted)]">Just tell us.</span>
+              {v.titleMain}{' '}
+              <span className="text-[var(--muted)]">{v.titleMuted}</span>
             </h2>
 
             <p className="mt-4 text-[15px] leading-relaxed text-[var(--ink2)] sm:text-base">
-              Speak naturally in the language you use every day. NagrikSuno
-              listens for what went wrong, asks one simple follow-up if a landmark
-              is missing, and prepares the rest.
+              {v.body}
             </p>
 
             {/* Language Switcher */}
             <div className="mt-6">
               <span className="block text-[11px] font-semibold tracking-wider text-[var(--muted)]">
-                CHOOSE PREVIEW LANGUAGE
+                {v.chooseLangLabel}
               </span>
               <div
                 role="tablist"
-                aria-label="Conversation language"
+                aria-label={v.langTablistAria}
                 className="mt-2 inline-flex rounded-xl border border-[var(--line)] bg-[var(--paper)] p-1"
               >
                 {(Object.keys(MULTILINGUAL_CONVERSATIONS) as VoiceLang[]).map((lang) => {
@@ -203,7 +204,7 @@ export function VoiceSection({ voiceLang, onChangeVoiceLang }: VoiceSectionProps
                           : 'text-[var(--ink2)] hover:text-[var(--ink)]'
                       }`}
                     >
-                      {MULTILINGUAL_CONVERSATIONS[lang].label}
+                      {v.langLabels[lang]}
                     </button>
                   );
                 })}
@@ -217,7 +218,7 @@ export function VoiceSection({ voiceLang, onChangeVoiceLang }: VoiceSectionProps
                 className="btn-press inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[var(--line)] bg-white px-4 text-xs font-semibold text-[var(--ink)] hover:border-[var(--ink)]/30"
               >
                 <RotateCcw className="h-3.5 w-3.5 text-[var(--teal-dark)]" />
-                <span>Replay conversation</span>
+                <span>{v.replayBtn}</span>
               </button>
             </div>
           </div>
@@ -243,14 +244,14 @@ export function VoiceSection({ voiceLang, onChangeVoiceLang }: VoiceSectionProps
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-semibold text-[var(--ink)]">
-                        NagrikSuno Voice Assistant
+                        {v.assistantName}
                       </span>
                       <span className="rounded-md bg-[var(--mint-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--teal-dark)]">
-                        {voiceState}
+                        {v.states[voiceState]}
                       </span>
                     </div>
                     <p className="mt-0.5 text-xs text-[var(--ink2)]">
-                      Simulated multilingual voice preview · {MULTILINGUAL_CONVERSATIONS[voiceLang].label}
+                      {v.previewPrefix} · {v.langLabels[voiceLang]}
                     </p>
                   </div>
                 </div>
@@ -300,13 +301,13 @@ export function VoiceSection({ voiceLang, onChangeVoiceLang }: VoiceSectionProps
                               <span>NAGRIKSUNO</span>
                             </>
                           ) : (
-                            <span>CITIZEN</span>
+                            <span>{v.citizenLabel}</span>
                           )}
                         </div>
                         <p className="font-medium">{turn.text}</p>
                         {turn.highlightToken && (
                           <span className="mt-2 inline-block rounded-md bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-[var(--teal-dark)]">
-                            Detected: {turn.highlightToken}
+                            {v.detectedPrefix} {turn.highlightToken}
                           </span>
                         )}
                       </div>

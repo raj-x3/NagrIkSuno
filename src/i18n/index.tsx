@@ -141,6 +141,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [languageRoles.uiLanguage],
   );
 
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.title = dict.meta.pageTitle;
+  }, [dict.meta.pageTitle]);
+
   const formatDateTime = useCallback(
     (isoOrDate: string | Date) => {
       const date = typeof isoOrDate === 'string' ? new Date(isoOrDate) : isoOrDate;

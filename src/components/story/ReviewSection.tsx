@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Check, Pencil, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useI18n } from '../../i18n';
 import { ASSETS, ComplaintFormState } from '../../lib/assets';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -25,6 +26,8 @@ export function ReviewSection({
   const sectionRef = useRef<HTMLElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
+  const { dict } = useI18n();
+  const r = dict.story.review;
 
   useGSAP(
     () => {
@@ -81,20 +84,19 @@ export function ReviewSection({
       id="review"
       ref={sectionRef}
       className="scroll-mt-24 border-t border-[var(--line)] bg-[var(--white)] px-5 py-20 sm:px-8 lg:px-12 lg:py-28"
-      aria-label="Section 06: Review before saving"
+      aria-label={r.sectionAria}
     >
       <div className="mx-auto max-w-[1040px]">
         <div className="mx-auto max-w-2xl text-center">
           <span className="font-mono-tabular text-xs font-semibold tracking-wider text-[var(--teal-dark)]">
-            06 · REVIEW BEFORE SAVING
+            {r.eyebrow}
           </span>
           <h2 className="font-display mt-3 text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-[var(--ink)] [text-wrap:balance]">
-            Every detail.{' '}
-            <span className="text-[var(--muted)]">Checked by you.</span>
+            {r.titleMain}{' '}
+            <span className="text-[var(--muted)]">{r.titleMuted}</span>
           </h2>
           <p className="mt-3.5 text-[15px] leading-relaxed text-[var(--ink2)] sm:text-base">
-            Nothing is recorded without your approval. Read back the structured
-            complaint, edit any word directly, and confirm when you&apos;re ready.
+            {r.body}
           </p>
         </div>
 
@@ -106,7 +108,7 @@ export function ReviewSection({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
             <div>
               <span className="block text-[11px] font-semibold tracking-wider text-[var(--teal-dark)]">
-                CITIZEN REVIEW DOCUMENT
+                {r.docEyebrow}
               </span>
               <h3 className="font-display mt-0.5 text-lg font-semibold text-[var(--ink)] sm:text-xl">
                 {complaint.title}
@@ -116,7 +118,7 @@ export function ReviewSection({
             <div className="flex items-center gap-2">
               {confirmed && (
                 <span className="rounded-md bg-[var(--mint-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--teal-dark)]">
-                  Confirmed
+                  {r.confirmedBadge}
                 </span>
               )}
               <button
@@ -127,12 +129,12 @@ export function ReviewSection({
                 {editing ? (
                   <>
                     <X className="h-3.5 w-3.5" />
-                    <span>Done editing</span>
+                    <span>{r.doneEditing}</span>
                   </>
                 ) : (
                   <>
                     <Pencil className="h-3.5 w-3.5 text-[var(--teal-dark)]" />
-                    <span>Edit information</span>
+                    <span>{r.editInfo}</span>
                   </>
                 )}
               </button>
@@ -144,7 +146,7 @@ export function ReviewSection({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:col-span-8">
                 <div className="review-field-box rounded-2xl border border-[var(--line)] bg-white p-3.5">
                   <span className="block text-[10.5px] font-semibold tracking-wider text-[var(--muted)]">
-                    CATEGORY
+                    {r.labels.category}
                   </span>
                   <span className="mt-1 block text-sm font-semibold text-[var(--ink)]">
                     {complaint.category}
@@ -153,7 +155,7 @@ export function ReviewSection({
 
                 <div className="review-field-box rounded-2xl border border-[var(--line)] bg-white p-3.5">
                   <span className="block text-[10.5px] font-semibold tracking-wider text-[var(--muted)]">
-                    DURATION
+                    {r.labels.duration}
                   </span>
                   <span className="mt-1 block text-sm font-semibold text-[var(--ink)]">
                     {complaint.duration}
@@ -162,7 +164,7 @@ export function ReviewSection({
 
                 <div className="review-field-box rounded-2xl border border-[var(--line)] bg-white p-3.5">
                   <span className="block text-[10.5px] font-semibold tracking-wider text-[var(--muted)]">
-                    LOCATION
+                    {r.labels.location}
                   </span>
                   <span className="mt-1 block text-sm font-semibold text-[var(--ink)]">
                     {complaint.location}
@@ -171,7 +173,7 @@ export function ReviewSection({
 
                 <div className="review-field-box rounded-2xl border border-[var(--line)] bg-white p-3.5">
                   <span className="block text-[10.5px] font-semibold tracking-wider text-[var(--muted)]">
-                    NEAREST LANDMARK
+                    {r.labels.landmark}
                   </span>
                   <span className="mt-1 block text-sm font-semibold text-[var(--ink)]">
                     {complaint.landmark}
@@ -180,7 +182,7 @@ export function ReviewSection({
 
                 <div className="review-field-box rounded-2xl border border-[var(--line)] bg-white p-3.5 sm:col-span-2">
                   <span className="block text-[10.5px] font-semibold tracking-wider text-[var(--muted)]">
-                    DESCRIPTION
+                    {r.labels.description}
                   </span>
                   <p className="mt-1 text-sm leading-relaxed text-[var(--ink)]">
                     {complaint.description}
@@ -189,7 +191,7 @@ export function ReviewSection({
 
                 <div className="review-field-box rounded-2xl border border-[var(--line)] bg-white p-3.5 sm:col-span-2">
                   <span className="block text-[10.5px] font-semibold tracking-wider text-[var(--muted)]">
-                    SUGGESTED AUTHORITY
+                    {r.labels.authority}
                   </span>
                   <span className="mt-1 block text-sm font-medium text-[var(--ink)]">
                     {complaint.authority}
@@ -201,12 +203,12 @@ export function ReviewSection({
               <div className="review-field-box flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-white p-3.5 md:col-span-4">
                 <div>
                   <span className="block text-[10.5px] font-semibold tracking-wider text-[var(--muted)]">
-                    ATTACHED EVIDENCE
+                    {r.labels.attachedEvidence}
                   </span>
                   <div className="mt-2.5 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--paper)]">
                     <img
                       src={ASSETS.potholeCloseup}
-                      alt="Attached street pothole evidence"
+                      alt={r.evidenceAlt}
                       referrerPolicy="no-referrer"
                       className="aspect-[4/3] w-full object-cover"
                     />
@@ -221,7 +223,7 @@ export function ReviewSection({
             <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <label className="block sm:col-span-2">
                 <span className="text-[11px] font-semibold text-[var(--ink2)]">
-                  Complaint title
+                  {r.labels.title}
                 </span>
                 <input
                   type="text"
@@ -235,7 +237,7 @@ export function ReviewSection({
 
               <label className="block">
                 <span className="text-[11px] font-semibold text-[var(--ink2)]">
-                  Category
+                  {r.labels.category}
                 </span>
                 <input
                   type="text"
@@ -249,7 +251,7 @@ export function ReviewSection({
 
               <label className="block">
                 <span className="text-[11px] font-semibold text-[var(--ink2)]">
-                  Duration
+                  {r.labels.duration}
                 </span>
                 <input
                   type="text"
@@ -263,7 +265,7 @@ export function ReviewSection({
 
               <label className="block">
                 <span className="text-[11px] font-semibold text-[var(--ink2)]">
-                  Location
+                  {r.labels.location}
                 </span>
                 <input
                   type="text"
@@ -277,7 +279,7 @@ export function ReviewSection({
 
               <label className="block">
                 <span className="text-[11px] font-semibold text-[var(--ink2)]">
-                  Nearest landmark
+                  {r.labels.landmark}
                 </span>
                 <input
                   type="text"
@@ -291,7 +293,7 @@ export function ReviewSection({
 
               <label className="block sm:col-span-2">
                 <span className="text-[11px] font-semibold text-[var(--ink2)]">
-                  Description
+                  {r.labels.description}
                 </span>
                 <textarea
                   rows={2}
@@ -307,7 +309,7 @@ export function ReviewSection({
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-5">
             <p className="text-xs text-[var(--ink2)]">
-              Changes made here reflect immediately in your saved record below.
+              {r.editHelperNote}
             </p>
 
             <button
@@ -316,7 +318,7 @@ export function ReviewSection({
               className="btn-press inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[var(--ink)] px-6 text-sm font-semibold text-white shadow-sm hover:bg-[#23272B]"
             >
               <Check className="h-4 w-4 text-[var(--mint)]" />
-              <span>Confirm details</span>
+              <span>{r.confirmBtn}</span>
             </button>
           </div>
         </div>

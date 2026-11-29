@@ -4,7 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import { useRef } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { CIVIC_CATEGORIES, CivicCategory } from '../../lib/assets';
+import { useI18n } from '../../i18n';
+import type { CivicCategory } from '../../lib/assets';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -76,6 +77,8 @@ function CategoryIllustration({ id }: { id: string }) {
 export function ComplaintCategories({ onSelectCategoryDemo }: ComplaintCategoriesProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const reducedMotion = useReducedMotion();
+  const { dict } = useI18n();
+  const cs = dict.sections.categoriesSection;
 
   useGSAP(
     () => {
@@ -148,20 +151,19 @@ export function ComplaintCategories({ onSelectCategoryDemo }: ComplaintCategorie
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-xl">
             <p className="text-xs font-semibold tracking-[0.14em] text-[var(--teal-dark)]">
-              WHAT YOU CAN REPORT
+              {cs.eyebrow}
             </p>
             <h2 className="font-display mt-3 text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--ink)] [text-wrap:balance]">
-              Everyday neighbourhood issues, clearly structured.
+              {cs.heading}
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[var(--ink2)] sm:text-[15px]">
-            Select any category to test how NagrikSuno turns a short spoken sentence
-            into an organised complaint summary.
+            {cs.subheading}
           </p>
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {CIVIC_CATEGORIES.map((category, idx) => {
+          {cs.items.map((category, idx) => {
             const isMiddleCol = idx % 3 === 1;
             return (
               <button
@@ -191,7 +193,7 @@ export function ComplaintCategories({ onSelectCategoryDemo }: ComplaintCategorie
                 </div>
 
                 <div className="mt-5 border-t border-[var(--line)] pt-3.5 text-xs font-medium text-[var(--teal-dark)]">
-                  Preview voice report
+                  {cs.previewVoiceCta}
                 </div>
               </button>
             );

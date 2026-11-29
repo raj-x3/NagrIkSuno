@@ -1,4 +1,4 @@
-import { STORY_CHAPTERS } from '../../lib/assets';
+import { useI18n } from '../../i18n';
 
 interface ChapterProgressNavProps {
   activeChapterId: string;
@@ -9,11 +9,13 @@ export function ChapterProgressNav({
   activeChapterId,
   visible,
 }: ChapterProgressNavProps) {
+  const { dict } = useI18n();
+  const chapters = dict.story.chapters;
   const activeIdx = Math.max(
     0,
-    STORY_CHAPTERS.findIndex((c) => c.id === activeChapterId),
+    chapters.findIndex((c) => c.id === activeChapterId),
   );
-  const progressRatio = (activeIdx + 1) / STORY_CHAPTERS.length;
+  const progressRatio = (activeIdx + 1) / chapters.length;
 
   const jumpToChapter = (id: string) => {
     const el = document.getElementById(id);
@@ -29,10 +31,10 @@ export function ChapterProgressNav({
       }`}
     >
       <nav
-        aria-label="Story chapters"
+        aria-label={dict.story.chaptersNavAria}
         className="pointer-events-auto hidden items-center gap-1 rounded-2xl border border-[var(--line)] bg-white/92 p-1.5 shadow-[0_12px_36px_rgba(17,19,21,0.08)] backdrop-blur-md md:flex"
       >
-        {STORY_CHAPTERS.map((ch) => {
+        {chapters.map((ch) => {
           const isActive = ch.id === activeChapterId;
           return (
             <button
@@ -61,10 +63,10 @@ export function ChapterProgressNav({
       {/* Mobile Slim Chapter Indicator */}
       <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-[var(--line)] bg-white/94 px-4 py-1.5 shadow-md backdrop-blur-md md:hidden">
         <span className="font-mono-tabular text-[11px] font-semibold text-[var(--teal-dark)]">
-          {STORY_CHAPTERS[activeIdx].num}
+          {chapters[activeIdx].num}
         </span>
         <span className="text-xs font-semibold text-[var(--ink)]">
-          {STORY_CHAPTERS[activeIdx].label}
+          {chapters[activeIdx].label}
         </span>
         <div className="h-1 w-14 overflow-hidden rounded-full bg-[var(--line)]">
           <div

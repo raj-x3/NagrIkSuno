@@ -1,5 +1,7 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import express, { type NextFunction, type Request, type Response } from 'express';
@@ -52,6 +54,49 @@ function createUserDbClient(token: string): SupabaseClient | null {
 
 const app = express();
 app.disable('x-powered-by');
+
+// Security headers (non-intrusive for Vite dev & mic/camera usage)
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
+  next();
+});
+
+// Origin-checked CORS for /api
+const ALLOWED_ORIGINS = new Set(
+  [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    process.env.APP_URL?.trim() || '',
+    process.env.RENDER_EXTERNAL_URL?.trim() || '',
+  ].filter(Boolean),
+);
+
+app.use('/api', (req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin) {
+    if (!ALLOWED_ORIGINS.has(origin)) {
+      return res.status(403).json({
+        errorCode: 'CORS_ORIGIN_DENIED',
+        messageEn: 'Origin is not permitted.',
+        messageHi: 'यह मूल (Origin) अनुमत नहीं है।',
+      });
+    }
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  next();
+});
+
 app.use(express.json({ limit: '100kb' }));
 
 interface ApiErrorBody {
@@ -71,14 +116,22 @@ function sendError(
   return res.status(status).json(body);
 }
 
-// In-memory sliding-window rate limiter
+// In-memory sliding-window rate limiter with bounded memory
 function createRateLimiter(maxRequests: number, windowMs: number) {
   const hits = new Map<string, number[]>();
   return (req: Request, res: Response, next: NextFunction) => {
     const key = req.ip || 'unknown';
     const now = Date.now();
+    if (hits.size > 1000) {
+      for (const [k, timestamps] of hits.entries()) {
+        if (!timestamps.some((ts) => now - ts < windowMs)) {
+          hits.delete(k);
+        }
+      }
+    }
     const recent = (hits.get(key) ?? []).filter((ts) => now - ts < windowMs);
     if (recent.length >= maxRequests) {
+      res.setHeader('Retry-After', String(Math.ceil(windowMs / 1000)));
       return sendError(
         res,
         429,
@@ -94,7 +147,28 @@ function createRateLimiter(maxRequests: number, windowMs: number) {
 }
 
 const aiRateLimiter = createRateLimiter(30, 60_000);
-const complaintsRateLimiter = createRateLimiter(60, 60_000);
+const createComplaintRateLimiter = createRateLimiter(20, 60_000);
+const readComplaintsRateLimiter = createRateLimiter(60, 60_000);
+
+function isOwnedPhotoPath(photoPath: string, userId: string): boolean {
+  if (
+    !photoPath ||
+    photoPath.includes('..') ||
+    photoPath.includes('\\') ||
+    photoPath.startsWith('/') ||
+    /^[a-z]+:\/\//i.test(photoPath)
+  ) {
+    return false;
+  }
+  const expectedPrefix = `${userId}/`;
+  if (!photoPath.startsWith(expectedPrefix)) return false;
+  const fileName = photoPath.slice(expectedPrefix.length);
+  return /^[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(fileName);
+}
+
+function safeErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : 'Unexpected error';
+}
 
 async function requireCitizenUser(req: Request, res: Response) {
   if (!supabaseAuthClient) {
@@ -159,10 +233,37 @@ function generateReferenceCode(): string {
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
+    status: 'alive',
     geminiConfigured: Boolean(aiClient),
     geminiProvider: GEMINI_PROVIDER,
     geminiModel: GEMINI_MODEL,
     supabaseConfigured: Boolean(supabaseAuthClient),
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.get('/api/ready', async (_req, res) => {
+  let supabaseReachable = false;
+  if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+    try {
+      const probe = await fetch(`${SUPABASE_URL}/auth/v1/health`, {
+        headers: { apikey: SUPABASE_ANON_KEY },
+        signal: AbortSignal.timeout(4000),
+      });
+      supabaseReachable = probe.ok;
+    } catch {
+      supabaseReachable = false;
+    }
+  }
+  const ok = supabaseReachable && Boolean(aiClient);
+  return res.status(ok ? 200 : 503).json({
+    ok,
+    status: ok ? 'ready' : 'degraded',
+    dependencies: {
+      supabaseConfigured: Boolean(supabaseAuthClient),
+      supabaseReachable,
+      geminiConfigured: Boolean(aiClient),
+    },
     timestamp: new Date().toISOString(),
   });
 });
@@ -234,48 +335,53 @@ CRITICAL RULES:
   });
 
   try {
-    const response = await aiClient.models.generateContent({
-      model: GEMINI_MODEL,
-      contents: prompt,
-      config: {
-        systemInstruction,
-        temperature: 0.2,
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            assistantReply: { type: Type.STRING },
-            category: {
-              type: Type.STRING,
-              enum: [...COMPLAINT_CATEGORIES],
+    const response = await Promise.race([
+      aiClient.models.generateContent({
+        model: GEMINI_MODEL,
+        contents: prompt,
+        config: {
+          systemInstruction,
+          temperature: 0.2,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              assistantReply: { type: Type.STRING },
+              category: {
+                type: Type.STRING,
+                enum: [...COMPLAINT_CATEGORIES],
+              },
+              title: { type: Type.STRING },
+              location: { type: Type.STRING },
+              landmark: { type: Type.STRING },
+              duration: { type: Type.STRING },
+              description: { type: Type.STRING },
+              authoritySuggestion: { type: Type.STRING },
+              missingFields: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+              },
+              readyForReview: { type: Type.BOOLEAN },
             },
-            title: { type: Type.STRING },
-            location: { type: Type.STRING },
-            landmark: { type: Type.STRING },
-            duration: { type: Type.STRING },
-            description: { type: Type.STRING },
-            authoritySuggestion: { type: Type.STRING },
-            missingFields: {
-              type: Type.ARRAY,
-              items: { type: Type.STRING },
-            },
-            readyForReview: { type: Type.BOOLEAN },
+            required: [
+              'assistantReply',
+              'category',
+              'title',
+              'location',
+              'landmark',
+              'duration',
+              'description',
+              'authoritySuggestion',
+              'missingFields',
+              'readyForReview',
+            ],
           },
-          required: [
-            'assistantReply',
-            'category',
-            'title',
-            'location',
-            'landmark',
-            'duration',
-            'description',
-            'authoritySuggestion',
-            'missingFields',
-            'readyForReview',
-          ],
         },
-      },
-    });
+      }),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('GEMINI_TIMEOUT')), 25_000),
+      ),
+    ]);
 
     const rawText = response.text?.trim();
     if (!rawText) {
@@ -314,7 +420,17 @@ CRITICAL RULES:
 
     return res.json(merged);
   } catch (err) {
-    console.error('[api/ai/turn] error:', err);
+    const msg = safeErrorMessage(err);
+    console.error('[api/ai/turn] error:', msg);
+    if (msg === 'GEMINI_TIMEOUT') {
+      return sendError(
+        res,
+        504,
+        'AI_TIMEOUT',
+        'AI assistant took too long to respond. Please try again.',
+        'AI सहायक ने जवाब देने में बहुत समय लिया। कृपया पुनः प्रयास करें।',
+      );
+    }
     return sendError(
       res,
       502,
@@ -325,7 +441,7 @@ CRITICAL RULES:
   }
 });
 
-app.post('/api/complaints', complaintsRateLimiter, async (req, res) => {
+app.post('/api/complaints', createComplaintRateLimiter, async (req, res) => {
   const auth = await requireCitizenUser(req, res);
   if (!auth) return;
   const { user, db } = auth;
@@ -342,6 +458,15 @@ app.post('/api/complaints', complaintsRateLimiter, async (req, res) => {
   }
 
   const input = parsed.data;
+  if (input.photoPath && !isOwnedPhotoPath(input.photoPath, user.id)) {
+    return sendError(
+      res,
+      400,
+      'INVALID_PHOTO_PATH',
+      'Invalid or unauthorized photograph reference.',
+      'अमान्य या अनधिकृत तस्वीर संदर्भ।',
+    );
+  }
   const nowIso = new Date().toISOString();
 
   // Retry up to 3 times on the tiny chance of a reference_code collision
@@ -397,7 +522,7 @@ app.post('/api/complaints', complaintsRateLimiter, async (req, res) => {
     }
 
     if (error?.code !== '23505') {
-      console.error('[api/complaints POST] Supabase error:', error);
+      console.error('[api/complaints POST] Supabase error:', error?.code || error?.message);
       return sendError(
         res,
         500,
@@ -417,7 +542,7 @@ app.post('/api/complaints', complaintsRateLimiter, async (req, res) => {
   );
 });
 
-app.get('/api/complaints', complaintsRateLimiter, async (req, res) => {
+app.get('/api/complaints', readComplaintsRateLimiter, async (req, res) => {
   const auth = await requireCitizenUser(req, res);
   if (!auth) return;
   const { user, db } = auth;
@@ -430,7 +555,7 @@ app.get('/api/complaints', complaintsRateLimiter, async (req, res) => {
     .limit(20);
 
   if (error) {
-    console.error('[api/complaints GET] Supabase error:', error);
+    console.error('[api/complaints GET] Supabase error:', error?.code || error?.message);
     return sendError(
       res,
       500,
@@ -443,6 +568,16 @@ app.get('/api/complaints', complaintsRateLimiter, async (req, res) => {
   return res.json({ complaints: data ?? [] });
 });
 
+// Serve built Vite frontend in production (e.g. Render)
+const distDir = path.resolve(process.cwd(), 'dist');
+if (process.env.NODE_ENV === 'production' && fs.existsSync(distDir)) {
+  app.use(express.static(distDir, { index: false }));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) return next();
+    return res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
+
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (err && typeof err === 'object' && 'type' in err && err.type === 'entity.too.large') {
     return sendError(
@@ -453,7 +588,16 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
       'अनुरोध का आकार अनुमत सीमा से अधिक है।',
     );
   }
-  console.error('[server] unhandled error:', err);
+  if (err instanceof SyntaxError && 'status' in err && (err as { status?: number }).status === 400) {
+    return sendError(
+      res,
+      400,
+      'INVALID_JSON',
+      'Malformed JSON request body.',
+      'अमान्य JSON अनुरोध।',
+    );
+  }
+  console.error('[server] unhandled error:', safeErrorMessage(err));
   return sendError(
     res,
     500,

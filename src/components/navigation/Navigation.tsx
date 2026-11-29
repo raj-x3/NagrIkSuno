@@ -62,7 +62,7 @@ export function Navigation({
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[var(--ink)]"
-            aria-label="NagrikSuno home"
+            aria-label={dict.nav.homeAria}
           >
             <svg
               width="28"
@@ -89,7 +89,7 @@ export function Navigation({
           {/* Zone 2: Center navigation links */}
           <nav
             className="hidden items-center gap-6 lg:flex lg:gap-7"
-            aria-label="Primary navigation"
+            aria-label={dict.nav.primaryNavAria}
           >
             {navLinks.map((link) => (
               <a

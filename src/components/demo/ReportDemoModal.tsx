@@ -299,11 +299,7 @@ export function ReportDemoModal({
         setStep('entry');
       }
     } catch {
-      setApiError(
-        uiLanguage === 'hi'
-          ? 'सर्वर से संपर्क नहीं हो सका। कृपया पुनः प्रयास करें।'
-          : 'Could not reach the backend. Ensure `npm run server` is running on port 3001.',
-      );
+      setApiError(copy.backendUnreachable);
       setStep('entry');
     }
   };
@@ -536,7 +532,7 @@ export function ReportDemoModal({
         {/* ── PROGRESS BAR (new tab only) ──────────────────────────────────── */}
         {activeTab === 'new' && (
           <nav
-            aria-label="Reporting progress"
+            aria-label={copy.progressAria}
             className="border-b border-[var(--border)] bg-white px-5 py-2 sm:px-6"
           >
             <ol className="grid grid-cols-3 gap-2">
@@ -886,7 +882,7 @@ export function ReportDemoModal({
                     <div className="mt-3 overflow-hidden rounded-lg border border-[var(--border)]">
                       <img
                         src={photoPreviewUrl}
-                        alt="Attached evidence"
+                        alt={copy.attachedEvidenceAlt}
                         className="max-h-32 w-full object-cover"
                       />
                       <button
@@ -1042,7 +1038,7 @@ export function ReportDemoModal({
                       >
                         <img
                           src={photoPreviewUrl}
-                          alt="Attached evidence"
+                          alt={copy.attachedEvidenceAlt}
                           className="h-14 w-20 rounded-md border border-[var(--border)] object-cover"
                         />
                         <span className="text-xs font-medium text-[var(--text-primary)]">{copy.photoLabel}</span>

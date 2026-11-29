@@ -42,8 +42,8 @@
   --peach: #FAF2E5;
   --line: #DCE5EC;
 
-  --sans: "Inter", system-ui, -apple-system, sans-serif;
-  --display: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
+  --sans: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --display: "Inter Tight", "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -319,6 +319,75 @@ h1, h2, h3, h4, .font-display {
   --white: #FFFFFF;
 }
 
+/* Scoped Civic Portal Design System for /report */
+.civic-portal {
+  --bg: #F4F8FD;
+  --surface: #FFFFFF;
+  --surface-secondary: #EDF2F7;
+  --surface-blue: #EAF4FC;
+  --pale-icon: #DDF2FB;
+
+  --text-primary: #102B49;
+  --text-secondary: #344F6C;
+  --text-muted: #647B94;
+
+  --primary: #147D9B;
+  --primary-hover: #0F6680;
+  --primary-soft: #EAF4FC;
+
+  --border: #DCE7F1;
+  --border-strong: #C3D6E8;
+
+  --success: #31A779;
+  --success-soft: #E7F7EF;
+
+  --warning: #B7791F;
+  --warning-soft: #FAF2E5;
+
+  --danger: #B54747;
+  --danger-soft: #FBECEC;
+
+  --white: #FFFFFF;
+}
+
+@keyframes headline-swirl {
+  0% {
+    opacity: 0;
+    transform: perspective(760px) rotateX(22deg) rotateZ(-2.5deg) scale(0.92) translateY(10px);
+    filter: blur(4px);
+  }
+  65% {
+    opacity: 1;
+    transform: perspective(760px) rotateX(-3deg) rotateZ(0.6deg) scale(1.01) translateY(-1px);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(760px) rotateX(0deg) rotateZ(0deg) scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+.headline-swirl {
+  transform-origin: left center;
+  animation: headline-swirl 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes check-scale-in {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.check-scale-in {
+  animation: check-scale-in 0.42s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
 /* Reduced motion overrides */
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse,
@@ -326,7 +395,9 @@ h1, h2, h3, h4, .font-display {
   .animate-bounce,
   .mic-breathe,
   .civic-recording-ring,
-  .civic-wave-bar {
+  .civic-wave-bar,
+  .check-scale-in,
+  .headline-swirl {
     animation: none !important;
   }
   .field-reveal,

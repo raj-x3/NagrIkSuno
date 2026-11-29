@@ -1,7 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useEffect, useState } from 'react';
-import { ReportDemoModal } from './components/demo/ReportDemoModal';
+import { useCallback, useEffect, useState } from 'react';
 import { Navigation } from './components/navigation/Navigation';
 import { CivicDataGap } from './components/sections/CivicDataGap';
 import { ComplaintCategories } from './components/sections/ComplaintCategories';
@@ -24,27 +23,64 @@ import { I18nProvider, useI18n } from './i18n';
 import {
   CivicCategory,
   ComplaintFormState,
-  DEFAULT_COMPLAINT,
   STORY_CHAPTERS,
   VoiceLang,
 } from './lib/assets';
+import { ReportPage } from './pages/ReportPage';
 
 gsap.registerPlugin(ScrollTrigger);
 
+interface RouteState {
+  pathname: string;
+  categoryId: string | null;
+  tab: 'new' | 'history';
+}
+
+function readRouteState(): RouteState {
+  if (typeof window === 'undefined') {
+    return { pathname: '/', categoryId: null, tab: 'new' };
+  }
+  const params = new URLSearchParams(window.location.search);
+  return {
+    pathname: window.location.pathname,
+    categoryId: params.get('category'),
+    tab: params.get('tab') === 'history' ? 'history' : 'new',
+  };
+}
+
 function AppContent() {
-  const [demoModalOpen, setDemoModalOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<CivicCategory | null>(
-    null,
-  );
-  const [complaint, setComplaint] = useState<ComplaintFormState>(DEFAULT_COMPLAINT);
+  const [route, setRoute] = useState<RouteState>(readRouteState);
+  const [editedComplaint, setEditedComplaint] =
+    useState<ComplaintFormState | null>(null);
   const [confirmed, setConfirmed] = useState(false);
-  const { languageRoles, setLanguageRoles, setApplicationLanguage } = useI18n();
+  const { languageRoles, setApplicationLanguage, dict } =
+    useI18n();
+  const complaint = editedComplaint ?? dict.story.defaultComplaint;
   const voiceLang: VoiceLang =
     languageRoles.uiLanguage === 'hi' ? 'hindi' : 'english';
   const [activeChapterId, setActiveChapterId] = useState<string>('home');
   const [chapterNavVisible, setChapterNavVisible] = useState<boolean>(false);
 
+  const isReportRoute = route.pathname === '/report';
+
   useEffect(() => {
+    const onPopState = () => {
+      setRoute(readRouteState());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateTo = useCallback((path: string) => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', path);
+      setRoute(readRouteState());
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isReportRoute) return;
     let timer = 0;
     const scheduleRefresh = () => {
       window.clearTimeout(timer);
@@ -71,9 +107,10 @@ function AppContent() {
       window.removeEventListener('load', scheduleRefresh);
       window.removeEventListener('resize', scheduleRefresh);
     };
-  }, []);
+  }, [isReportRoute]);
 
   useEffect(() => {
+    if (isReportRoute) return;
     const chapterIds = STORY_CHAPTERS.map((c) => c.id);
     const elements = chapterIds
       .map((id) => document.getElementById(id))
@@ -105,16 +142,26 @@ function AppContent() {
       window.removeEventListener('scroll', updateActiveChapter);
       window.removeEventListener('resize', updateActiveChapter);
     };
-  }, []);
+  }, [isReportRoute]);
 
-  const openDemo = (category?: CivicCategory) => {
-    setSelectedCategory(category ?? null);
-    setDemoModalOpen(true);
+  const openReportPage = (category?: CivicCategory) => {
+    const target = category ? `/report?category=${encodeURIComponent(category.id)}` : '/report';
+    navigateTo(target);
   };
 
   const handleGlobalLanguageChange = (next: EnabledLanguageCode) => {
     setApplicationLanguage(next);
   };
+
+  if (isReportRoute) {
+    return (
+      <ReportPage
+        initialCategoryId={route.categoryId}
+        initialTab={route.tab}
+        onNavigateHome={() => navigateTo('/')}
+      />
+    );
+  }
 
   return (
     <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
@@ -122,12 +169,12 @@ function AppContent() {
       <Navigation
         uiLanguage={languageRoles.uiLanguage}
         onChangeUiLanguage={handleGlobalLanguageChange}
-        onOpenReportDemo={() => openDemo()}
+        onOpenReportDemo={() => openReportPage()}
       />
 
       <main>
         {/* 2. Hero + Scroll-Driven "Every Report Starts a Change." + Story Journey Sections */}
-        <HeroAndChangeShowcase onOpenReportDemo={() => openDemo()} />
+        <HeroAndChangeShowcase onOpenReportDemo={() => openReportPage()} />
         <DiscoverSection />
         <CaptureSection />
         <VoiceSection
@@ -141,7 +188,7 @@ function AppContent() {
           complaint={complaint}
           confirmed={confirmed}
           onUpdateComplaint={(next) => {
-            setComplaint(next);
+            setEditedComplaint(next);
             setConfirmed(false);
           }}
           onConfirmComplaint={() => setConfirmed(true)}
@@ -149,17 +196,17 @@ function AppContent() {
         <SavedSection
           complaint={complaint}
           confirmed={confirmed}
-          onOpenReportDemo={() => openDemo()}
+          onOpenReportDemo={() => openReportPage()}
         />
 
         {/* 3. Lower Editorial & Platform Sections */}
         <CivicDataGap />
         <HowItWorks />
-        <ComplaintCategories onSelectCategoryDemo={(cat) => openDemo(cat)} />
+        <ComplaintCategories onSelectCategoryDemo={(cat) => openReportPage(cat)} />
         <HorizontalStory />
         <IndiaWideSection />
         <TrustSection />
-        <FinalCTA onOpenReportDemo={() => openDemo()} />
+        <FinalCTA onOpenReportDemo={() => openReportPage()} />
       </main>
 
       {/* 4. Footer */}
@@ -168,16 +215,7 @@ function AppContent() {
       {/* 5. Floating Chapter Progress Bar (01 Discover -> 07 Saved) */}
       <ChapterProgressNav
         activeChapterId={activeChapterId}
-        visible={chapterNavVisible && !demoModalOpen}
-      />
-
-      {/* 6. Interactive Guided Prototype Drawer */}
-      <ReportDemoModal
-        isOpen={demoModalOpen}
-        initialCategory={selectedCategory}
-        languageRoles={languageRoles}
-        onChangeLanguageRoles={setLanguageRoles}
-        onClose={() => setDemoModalOpen(false)}
+        visible={chapterNavVisible}
       />
     </div>
   );
